@@ -1,0 +1,17 @@
+BYUR! Perang Komplek v6 (Stumble Guys Polish Edition)
+
+BARU DI V6
+- Cutscene Keran 3D Penuh: Menggantikan SVG 2D gelap dengan animasi 3D cerah (keran emas glossy, roda merah berputar, aliran air 3D, kantong squishy mengembang, karet merah mengikat, awan 3D lembut, lalu pecah jadi percikan bola air!).
+- Gaya Visual Glossy Tanpa Outline: Logo BYUR! 3D bergradien cerah, tombol & kartu membulat glossy seperti Stumble Guys, tanpa garis hitam kaku.
+- 2 Arena Baru (Total 5 Map Perang + Latihan + Co-op):
+  * Tepi Sawah (Pagi cerah, saung bambu, pematang terbuka, sawah, gerobak panen, ayam kampung).
+  * Dermaga Desa (Senja tropis, papan dermaga, perahu kayu bergoyang, bollard merah-putih, genangan licin).
+- BGM Dinamis Dua Track (100% offline tertanam):
+  * Track normal ceria (Indonesian Folk Fusion) otomatis crossfade ke track tegang (Tropical Arcade Electronic 150 BPM) saat Dash, BYUR Ganda/Berantai, 30 detik terakhir, hujan, blackout, atau tekanan toren rendah!
+- Seluruh fitur v5 tetap lengkap: Kantong Es/Sabun/Jumbo, Panci Emak, Pilah Sampah, Meteran Toren Air, Mode Co-op Moving Out (Angkut Sebelum Hujan), 17 SFX MP3 asli, dan ikon SVG kustom (tanpa emot).
+
+CARA MAIN
+Ekstrak, lalu klik dua kali index.html (Chrome/Edge). Sepenuhnya offline (~1,7 MB).
+
+UBAH KODE
+Folder sumber: npm install, lalu python build.py

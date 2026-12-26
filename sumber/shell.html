@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>BYUR! Perang Komplek V46</title>
+<meta name="claude:search" content="Game party 3D perang air di komplek perumahan Indonesia, berbasis grid ala Bomberman. Taruh kantong air, kabur, dan basahi lawan. Bisa lawan bot atau dua pemain satu keyboard, dengan tiga level dan latihan.">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+.qr-slot img{width:64px;height:75px;display:block;margin:auto}.qr-slot i{display:block;font:400 40px 'Lilita One',sans-serif;height:75px;line-height:75px;opacity:.35;text-align:center}
+.qr-slot.ready{outline:4px solid #37c35a;transform:translateY(-4px)}#qr-start:disabled{filter:grayscale(1);opacity:.6}
+
+.dark,.hen{position:fixed;pointer-events:none;z-index:55}.dark{inset:0}.hen{font-size:6vmin;transform:translate(-50%,-70%)}
+
+.bigfx,.hot{position:fixed;pointer-events:none;z-index:60;transform:translate(-50%,-50%);left:50%;top:45%}
+.bigfx{font-size:38vmin}.spin{animation:sp 3s cubic-bezier(.2,.7,.3,1) forwards}
+.drop{animation:dr 3.05s ease-in forwards}
+.hot{font:400 26px 'Lilita One',sans-serif;color:#fff;background:#e23b2e;border-radius:99px;padding:2px 10px}
+@keyframes sp{to{transform:translate(-50%,-50%) rotate(1440deg);opacity:0}}
+@keyframes dr{0%{top:-30%;opacity:.4}85%{top:-5%;opacity:.8}100%{top:55%;opacity:1}}
+
+:root{--air:#1466be;--kuning:#ffc933;--oranye:#f2691e;--hijau:#8fcb6b;--aspal:#14243d;--krem:#fff4dc}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{width:100%;height:100%;overflow:hidden;background:#14243d;color:var(--krem);font:600 15px/1.4 Nunito,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{display:block}
+h1,h2,b,button,#clock,#count,#banner,.float{font-family:'Lilita One',Impact,sans-serif;font-weight:400}
+button{font-size:20px;border:3px solid var(--aspal);background:var(--krem);color:var(--aspal);border-radius:16px;padding:10px 20px;box-shadow:0 5px 0 var(--aspal);cursor:pointer;transition:transform .08s}
+button:hover{transform:translateY(-2px)}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--aspal)}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+button:disabled{opacity:.35;pointer-events:none}
+button.primary{background:var(--oranye);font-size:26px}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:16px;padding:20px;overflow:auto;touch-action:pan-y;z-index:20}
+.screen.on{display:flex}
+.dim{background:rgba(10,20,40,.62);backdrop-filter:blur(4px)}
+h2{font-size:clamp(26px,5vw,40px);text-shadow:0 4px 0 var(--aspal);text-align:center}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.chip{font-size:17px;padding:8px 16px}
+.chip.sel{background:var(--kuning);transform:translateY(3px);box-shadow:0 2px 0 var(--aspal)}
+label{display:flex;gap:12px;align-items:center;justify-content:space-between;width:min(340px,100%);font-weight:800}
+input,select{font:inherit;accent-color:var(--oranye)}
+input[type=checkbox]{width:22px;height:22px}
+
+#boot{background:#0b1428}
+#splash{background:#07101f;overflow:hidden}
+#splash svg{width:min(92vw,92vh);height:auto}
+#splash .a{opacity:0}
+#splash.play .drop{animation:drop .65s ease-in 2 forwards}
+#splash.play .tap{animation:show .3s .9s forwards,shake .09s 1.1s 14}
+#splash.play .stream{animation:show .2s 2.4s forwards,hide .2s 3.5s forwards}
+#splash.play .bag{animation:show .2s 2.3s forwards,fall .5s 3.95s ease-in forwards,hide .1s 4.4s forwards}
+#splash.play .fill{animation:fill 1.1s 2.4s forwards}
+#splash.play .band{animation:show .15s 3.5s forwards}
+#splash.play .tapg{animation:hide .2s 3.9s forwards}
+#splash.play .burst{animation:burst .5s 4.4s ease-out forwards}
+#splash.play .logo{animation:pop .5s 4.55s cubic-bezier(.3,1.8,.5,1) forwards}
+@keyframes show{to{opacity:1}}
+@keyframes hide{from{opacity:1}to{opacity:0}}
+@keyframes drop{0%{opacity:1;transform:translateY(0)}95%{opacity:1;transform:translateY(190px)}100%{opacity:0;transform:translateY(200px)}}
+@keyframes shake{50%{transform:translateX(3px)}}
+@keyframes fill{from{opacity:1;transform:scaleY(0)}to{opacity:1;transform:scaleY(1)}}
+@keyframes fall{to{transform:translateY(50px) scale(2.6)}}
+@keyframes burst{from{opacity:1;transform:scale(.1)}to{opacity:1;transform:scale(1)}}
+@keyframes pop{from{opacity:0;transform:scale(.3) rotate(-6deg)}to{opacity:1;transform:scale(1) rotate(-6deg)}}
+#skip{position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);font-size:15px}
+
+.logo-h{display:flex;flex-direction:column;align-items:center;transform:rotate(-6deg)}
+.logo-h h1{font-size:clamp(64px,13vw,128px);line-height:.95;color:var(--kuning);-webkit-text-stroke:10px var(--aspal);paint-order:stroke fill;text-shadow:0 8px 0 var(--aspal)}
+.logo-h span{font:400 clamp(17px,3vw,28px) 'Lilita One',sans-serif;background:var(--oranye);border:3px solid var(--aspal);padding:2px 22px;border-radius:8px;letter-spacing:2px;color:#fff;box-shadow:0 4px 0 var(--aspal)}
+#menu{justify-content:space-between;padding-top:calc(env(safe-area-inset-top,0px) + 4vh);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 3vh)}
+#menu .row{max-width:780px}
+
+.kid{width:150px;padding:8px;display:flex;flex-direction:column;align-items:center;border-radius:18px}
+.kid img{width:100%;border-radius:12px;background:var(--c)}
+.kid small,.level small{font:600 12px/1.3 Nunito,sans-serif}
+.level{width:250px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px}
+.mini{display:grid;grid-template-columns:repeat(13,1fr);width:100%;background:#b7a58c;border:2px solid var(--aspal)}
+.mini i{aspect-ratio:1}.mini .w{background:#5a6472}.mini .k{background:#b9824a;box-shadow:inset 0 0 0 1px #8a5a2a}.mini .s{background:var(--oranye)}.mini .g{background:#6d7f99}
+.panel{background:var(--krem);color:var(--aspal);border:4px solid var(--aspal);border-radius:22px;padding:18px 22px;width:min(560px,100%);box-shadow:0 8px 0 var(--aspal);display:flex;flex-direction:column;gap:10px;align-items:center}
+.panel h2{text-shadow:none}
+.panel p,.panel li{font-weight:600}
+.how{list-style:none;display:flex;flex-direction:column;gap:6px;width:100%}
+kbd{font:800 13px Nunito,sans-serif;border:2px solid var(--aspal);border-radius:6px;padding:1px 6px;background:#fff}
+#result ul{list-style:none;width:min(480px,80vw);display:flex;flex-direction:column;gap:8px}
+#result li{display:grid;grid-template-columns:48px 1fr auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;border:3px solid var(--aspal);border-left:14px solid var(--c);border-radius:12px;padding:4px 12px 4px 8px;background:#fff}
+#result li img{grid-row:span 2;width:48px}
+#result li span{grid-column:2;font-size:13px}
+#result li em{grid-column:3;grid-row:1/span 2;font:400 34px 'Lilita One',sans-serif}
+.badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.badge{background:var(--kuning);border:2px solid var(--aspal);border-radius:20px;padding:3px 12px}
+
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#clock{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);background:var(--krem);color:var(--aspal);border:4px solid var(--aspal);border-radius:40px;padding:2px 20px;font-size:28px;box-shadow:0 5px 0 var(--aspal);white-space:nowrap}
+#clock.low{background:var(--oranye);color:#fff}
+.pc{position:absolute;display:flex;gap:6px;align-items:center;background:var(--krem);color:var(--aspal);border:3px solid var(--aspal);border-radius:14px;padding:3px 10px 3px 3px;box-shadow:0 4px 0 var(--aspal);min-width:146px}
+.pc img{width:44px;height:51px;background:var(--c);border-radius:9px}
+.pc div{display:flex;flex-direction:column;line-height:1.2}
+.pc b{font-size:15px}.pc i{font:800 10px Nunito,sans-serif;opacity:.6}
+.pc .stat{font-size:12px;font-weight:800;white-space:pre}
+.pips{display:flex;gap:4px}.pips u{width:9px;height:9px;border-radius:50%;border:2px solid var(--aspal)}.pips u.on{background:#c7321f}
+.pc.out{background:#b7cbe0}.pc.out img{filter:grayscale(.7) brightness(.8)}
+.p0{left:10px;top:calc(env(safe-area-inset-top,0px) + 8px)}
+.p1{right:10px;top:calc(env(safe-area-inset-top,0px) + 8px)}
+.p2{left:10px;bottom:10px}.p3{right:10px;bottom:10px}
+#btn-pause{position:absolute;pointer-events:auto;top:calc(env(safe-area-inset-top,0px) + 62px);left:50%;transform:translateX(-50%);font-size:14px;padding:3px 12px;box-shadow:0 3px 0 var(--aspal)}
+@media (pointer:coarse){.p2{top:calc(env(safe-area-inset-top,0px) + 70px);bottom:auto}.p3{top:calc(env(safe-area-inset-top,0px) + 70px);bottom:auto}.pc{min-width:0}.pc img{width:30px;height:35px}.pc b{font-size:12px}.pc .stat{font-size:10px}}
+@media (max-width:1100px) and (pointer:fine){.pc img{width:32px;height:37px}.pc{min-width:0}}
+
+#pad{position:fixed;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 16px calc(env(safe-area-inset-bottom,0px) + 18px);z-index:6;pointer-events:none}
+#dpad{pointer-events:auto;width:164px;height:164px;border-radius:50%;background:rgba(255,244,220,.82);border:4px solid var(--aspal);position:relative;touch-action:none}
+#dpad span{position:absolute;color:var(--aspal);font-size:28px}
+#dpad span:nth-child(1){left:64px;top:8px}#dpad span:nth-child(2){left:64px;bottom:8px}#dpad span:nth-child(3){left:14px;top:60px}#dpad span:nth-child(4){right:14px;top:60px}
+#dpad[data-dir="0,-1"] span:nth-child(1),#dpad[data-dir="0,1"] span:nth-child(2),#dpad[data-dir="-1,0"] span:nth-child(3),#dpad[data-dir="1,0"] span:nth-child(4){color:var(--oranye)}
+#go{pointer-events:auto;padding:0;width:112px;height:112px;border-radius:50%;background:var(--oranye);font-size:30px;touch-action:none}
+
+#card{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%) scale(.8) rotate(-2deg);opacity:0;pointer-events:none;z-index:8;background:var(--krem);color:var(--aspal);border:5px solid var(--aspal);border-radius:20px;padding:14px 30px;text-align:center;display:flex;flex-direction:column;box-shadow:0 10px 0 var(--aspal);transition:.35s;width:max-content;max-width:90vw}
+#card.on{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-2deg)}
+#card b{font-size:clamp(28px,6vw,48px);line-height:1.1}
+#count{position:fixed;left:50%;top:68%;transform:translate(-50%,-50%);font-size:clamp(70px,16vw,150px);color:var(--kuning);-webkit-text-stroke:8px var(--aspal);paint-order:stroke fill;z-index:8;pointer-events:none}
+#banner{position:fixed;left:50%;top:104px;transform:translate(-50%,-10px);opacity:0;background:var(--aspal);border:3px solid var(--krem);border-radius:30px;padding:5px 20px;font-size:18px;z-index:7;pointer-events:none;transition:.25s;width:max-content;max-width:92vw;text-align:center}
+#banner.on{opacity:1;transform:translate(-50%,0)}
+#tut{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(520px,94vw);background:var(--krem);color:var(--aspal);border:3px solid var(--aspal);border-radius:16px;padding:8px 16px;z-index:7;display:flex;flex-direction:column;pointer-events:none;box-shadow:0 5px 0 var(--aspal)}
+@media (pointer:coarse){#tut{bottom:auto;top:96px;font-size:12px;padding:4px 10px;width:min(430px,94vw)}#tut small{display:none}#banner{top:auto;bottom:200px}}
+@media (pointer:coarse) and (orientation:portrait){#tut{top:132px}}
+#floats{position:fixed;inset:0;pointer-events:none;z-index:6;overflow:hidden}
+.float{position:absolute;left:0;top:0;white-space:nowrap}
+.bubble{background:#fff;color:var(--aspal);border:3px solid var(--aspal);border-radius:14px 14px 14px 2px;padding:2px 10px;font-size:15px}
+.near{color:var(--kuning);font-size:30px;-webkit-text-stroke:5px var(--aspal);paint-order:stroke fill}
+.gain{color:#fff;font-size:20px;-webkit-text-stroke:4px var(--aspal);paint-order:stroke fill}
+#flash{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 120px #fff;opacity:0;z-index:4}
+#flash.on{animation:fl .45s ease-out}
+@keyframes fl{0%{opacity:.9}100%{opacity:0}}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 62%,rgba(8,14,30,.38));z-index:3}
+@media (prefers-reduced-motion:reduce){button,#card,#banner{transition:none}#flash.on{animation:none}}
+#acts{display:flex;align-items:flex-end;gap:10px}
+#dash{pointer-events:auto;padding:0;width:76px;height:76px;border-radius:50%;background:var(--kuning);font-size:19px;touch-action:none}
+#shout{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);opacity:0;pointer-events:none;z-index:7;font:400 clamp(32px,6vw,68px) 'Lilita One',sans-serif;color:var(--kuning);-webkit-text-stroke:8px var(--aspal);paint-order:stroke fill;text-align:center;width:96vw}
+#shout.on{animation:shout 1.3s ease-out}
+@keyframes shout{0%{opacity:0;transform:translate(-50%,-50%) scale(2) rotate(-4deg)}15%,75%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-4deg)}100%{opacity:0;transform:translate(-50%,-90%) scale(1) rotate(-4deg)}}
+.ico{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;vertical-align:-4px;margin-right:5px;flex-shrink:0}
+.ico svg{width:100%;height:100%;display:block}
+.pc .stat{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.st{display:inline-flex;align-items:center;gap:2px;font-weight:800;font-size:12px}
+.st svg{width:14px;height:14px;display:block}
+#toren-hud{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(84px);display:flex;align-items:center;gap:6px;background:var(--krem);color:var(--aspal);border:3px solid var(--aspal);border-radius:20px;padding:3px 10px 3px 6px;box-shadow:0 3px 0 var(--aspal);font:800 12px Nunito,sans-serif}
+#toren-hud.low{background:#ffe0db;border-color:#c7321f;color:#c7321f}
+#toren-bar{width:54px;height:10px;background:#cfd8e3;border:2px solid var(--aspal);border-radius:6px;overflow:hidden}
+#toren-fill{height:100%;width:100%;background:#1e90ff;transition:width .25s,background .25s}
+#coop-prog{display:inline-flex;align-items:center;gap:6px}
+#coop-prog svg{width:18px;height:18px;display:block}
+.stars{display:inline-flex;gap:4px;justify-content:center;margin:4px 0 8px}
+.stars svg{width:30px;height:30px}
+#menu button{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+@media (max-width:720px){#toren-hud{top:calc(env(safe-area-inset-top,0px) + 58px);transform:translateX(56px);font-size:10px;padding:2px 7px}#toren-bar{width:36px}}
+
+/* === STUMBLE GUYS POLISH: cerah, glossy, bouncy, tanpa outline kaku === */
+#boot{background:linear-gradient(180deg,#25a9ff 0%,#66d3ff 58%,#ccf4ff 100%)}
+#loading{color:#0d3b66;font-weight:800;font-size:17px}
+#splash{background:transparent!important;pointer-events:none}
+#splash #skip{pointer-events:auto;background:rgba(255,255,255,.9);color:#0f3a66;border:none;box-shadow:0 5px 0 rgba(15,58,102,.25)}
+#splash-logo{opacity:0;transform:scale(.3) rotate(-5deg);transition:transform .55s cubic-bezier(.25,1.75,.45,1),opacity .3s}
+#splash-logo.on{opacity:1;transform:scale(1) rotate(-5deg)}
+
+.logo-h{display:flex;flex-direction:column;align-items:center;transform:rotate(-4deg);filter:drop-shadow(0 12px 22px rgba(10,40,90,.32))}
+.logo-h h1{
+  font-size:clamp(68px,14vw,136px);
+  line-height:.92;
+  background:linear-gradient(180deg,#fff9a6 0%,#ffd426 42%,#ff8f00 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-stroke:0px transparent!important;
+  text-shadow:0 8px 0 #c75a00,0 14px 26px rgba(15,35,70,.38);
+  letter-spacing:2px;
+}
+.logo-h span{
+  font:400 clamp(16px,2.7vw,26px) 'Lilita One',sans-serif;
+  background:linear-gradient(180deg,#ff6a2b 0%,#e03a1b 100%);
+  border:none!important;
+  padding:6px 26px;
+  border-radius:999px;
+  letter-spacing:2.5px;
+  color:#fff;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 6px 0 #9c200b,0 10px 18px rgba(15,35,70,.28);
+  margin-top:-2px;
+}
+
+button{
+  border:none!important;
+  border-radius:20px;
+  background:linear-gradient(180deg,#ffffff 0%,#f0f6ff 100%);
+  color:#143252;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.9),0 6px 0 #b8cce0,0 10px 20px rgba(10,30,60,.2);
+  padding:11px 22px;
+}
+button:hover{transform:translateY(-3px) scale(1.02)}
+button:active{transform:translateY(3px) scale(.98);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 2px 0 #b8cce0}
+button.primary{
+  background:linear-gradient(180deg,#ff8c38 0%,#f2541b 100%);
+  color:#fff;
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.42),0 7px 0 #b23209,0 12px 22px rgba(15,35,70,.28);
+}
+button.primary:active{box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 2px 0 #b23209}
+button[data-go="coop"]{
+  background:linear-gradient(180deg,#39c7b6 0%,#1a9387 100%)!important;
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.4),0 7px 0 #0e635b,0 12px 22px rgba(15,35,70,.26)!important;
+}
+.chip.sel{
+  background:linear-gradient(180deg,#ffe055 0%,#ffb703 100%);
+  color:#14243d;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 4px 0 #b87b00;
+}
+
+.panel{
+  border:none!important;
+  border-radius:28px;
+  background:rgba(255,252,244,.96);
+  box-shadow:inset 0 3px 0 #fff,0 12px 0 rgba(20,45,80,.2),0 22px 45px rgba(10,30,60,.3);
+}
+.pc{
+  border:none!important;
+  border-radius:18px;
+  background:rgba(255,252,245,.94);
+  box-shadow:inset 0 2px 0 #fff,0 5px 0 rgba(15,40,75,.22),0 8px 18px rgba(10,30,60,.18);
+}
+#clock{
+  border:none!important;
+  background:rgba(255,252,245,.96);
+  box-shadow:inset 0 2px 0 #fff,0 6px 0 rgba(15,40,75,.22),0 10px 20px rgba(10,30,60,.22);
+}
+#clock.low{
+  background:linear-gradient(180deg,#ff6b4a 0%,#d62828 100%);
+  color:#fff;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 6px 0 #8f1616;
+}
+#toren-hud{
+  border:none!important;
+  background:rgba(255,252,245,.95);
+  box-shadow:inset 0 2px 0 #fff,0 4px 0 rgba(15,40,75,.2);
+}
+#toren-bar{border:none!important;background:#dce6f2}
+#coop-prog{border:none!important;background:linear-gradient(180deg,#3ec978 0%,#218c4d 100%)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 4px 0 #145c32!important}
+#card{
+  border:none!important;
+  border-radius:26px;
+  background:rgba(255,252,245,.97);
+  box-shadow:inset 0 3px 0 #fff,0 10px 0 rgba(15,40,75,.2),0 20px 40px rgba(10,30,60,.3);
+}
+#banner{
+  border:none!important;
+  background:rgba(16,44,82,.88);
+  box-shadow:0 6px 18px rgba(10,25,50,.3);
+  backdrop-filter:blur(6px);
+}
+#shout{
+  -webkit-text-stroke:0px transparent!important;
+  text-shadow:0 6px 0 #b85d00,0 12px 24px rgba(10,25,50,.4);
+}
+#count{
+  -webkit-text-stroke:0px transparent!important;
+  text-shadow:0 9px 0 #b85d00,0 16px 28px rgba(10,25,50,.4);
+}
+.dim{background:rgba(14,42,84,.48)!important;backdrop-filter:blur(6px)}
+#levels{max-width:960px}
+.level{width:210px;border-radius:22px;padding:10px}
+.mini{border:none!important;border-radius:8px;overflow:hidden;box-shadow:inset 0 0 0 2px rgba(20,50,82,.12)}
+.kid{border-radius:22px}
+#result li{border:none!important;border-left:10px solid var(--c)!important;box-shadow:0 4px 12px rgba(15,40,75,.12)}
+
+.toy-logo{width:min(88vw,460px);margin:0 auto;user-select:none}
+.toy-logo svg{width:100%;height:auto;display:block;overflow:visible}
+#boot{
+  background:radial-gradient(circle at 50% 38%,#74dcff 0%,#26a3ff 52%,#0f62c8 100%)!important;
+}
+#boot::before{
+  content:'';position:fixed;inset:-40%;pointer-events:none;z-index:-1;
+  background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.11) 0deg 14deg,transparent 14deg 30deg);
+  animation:spinRays 36s linear infinite;
+}
+@keyframes spinRays{to{transform:rotate(360deg)}}
+#load-wrap{width:min(310px,78vw);height:26px;background:#1a2b52;border-radius:999px;padding:4px;box-shadow:0 6px 0 rgba(10,30,65,.32),inset 0 2px 4px rgba(0,0,0,.35)}
+#load-fill{height:100%;width:18%;background:linear-gradient(90deg,#38d9ff 0%,#52f27a 55%,#ffe042 100%);border-radius:999px;transition:width .35s ease;box-shadow:inset 0 2px 0 rgba(255,255,255,.65)}
+#start{font-size:24px;padding:14px 36px;border-radius:999px!important;background:linear-gradient(180deg,#ffe44d 0%,#ff9900 100%)!important;color:#14243d!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.65),0 7px 0 #b86200,0 14px 28px rgba(10,35,70,.35)!important;animation:pulseBtn 1.8s ease-in-out infinite}
+@keyframes pulseBtn{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+#menu{justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 3vh) 20px calc(env(safe-area-inset-bottom,0px) + 3.5vh)}
+.menu-dock{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(820px,96vw)}
+.menu-primary{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.menu-primary button{font-size:24px;padding:13px 30px;border-radius:999px!important}
+.menu-sub{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;background:rgba(255,252,245,.22);backdrop-filter:blur(8px);padding:8px 14px;border-radius:999px;box-shadow:0 6px 20px rgba(10,35,70,.18)}
+.menu-sub button{font-size:15px;padding:8px 16px;border-radius:999px!important;box-shadow:inset 0 2px 0 #fff,0 4px 0 #b8cce0}
+#splash-logo{opacity:0;transform:scale(.25) rotate(-5deg);transition:transform .6s cubic-bezier(.22,1.8,.45,1),opacity .25s}
+#splash-logo.on{opacity:1;transform:scale(1) rotate(-5deg)}
+#goal-pill{position:absolute;top:calc(env(safe-area-inset-top,0px) + 54px);left:50%;transform:translateX(-50%);background:linear-gradient(180deg,rgba(24,42,77,.92),rgba(16,30,58,.96));color:#fff4dc;border-radius:999px;padding:6px 18px;font:800 13px 'Nunito',sans-serif;letter-spacing:.3px;box-shadow:0 4px 14px rgba(8,22,48,.34),inset 0 2px 0 rgba(255,255,255,.18);display:flex;align-items:center;gap:7px;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:20}
+#goal-pill b{color:#ffd426;font-family:'Lilita One',sans-serif;font-weight:400;letter-spacing:.6px}
+.coop-hub-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:740px;width:92vw}
+.coop-players{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.coop-players button{border-radius:999px;padding:10px 20px;font-weight:800;border:none;cursor:pointer;background:rgba(255,255,255,.18);color:#fff;box-shadow:0 4px 0 rgba(11,45,90,.28);transition:transform .12s,background .15s}
+.coop-players button.active{background:linear-gradient(180deg,#ffe14d,#ffaa14);color:#14243d;box-shadow:0 4px 0 #b86c00,inset 0 3px 0 rgba(255,255,255,.55)}
+.coop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;width:100%}
+.coop-card{background:linear-gradient(180deg,rgba(255,252,244,.97),rgba(235,244,255,.97));color:#14243d;border-radius:26px;padding:18px;box-shadow:0 10px 28px rgba(8,26,56,.34),inset 0 3px 0 rgba(255,255,255,.9);display:flex;flex-direction:column;gap:10px;text-align:left}
+.coop-card-head{display:flex;align-items:center;gap:10px}
+.coop-card-ico{width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.coop-card h3{margin:0;font:400 22px 'Lilita One',sans-serif;line-height:1.1;color:#182a4d}
+.coop-card p{margin:0;font:700 13px 'Nunito',sans-serif;color:#3d5370;line-height:1.35}
+.coop-lvls{display:flex;flex-direction:column;gap:7px;margin-top:4px}
+.coop-lvls button{width:100%;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:16px;border:none;cursor:pointer;font:800 14px 'Nunito',sans-serif;color:#fff;box-shadow:0 4px 0 rgba(10,30,60,.25),inset 0 2px 0 rgba(255,255,255,.35);transition:transform .1s}
+.coop-lvls button:hover{transform:translateY(-2px)}
+.coop-lvls button:active{transform:translateY(2px)}
+.coop-lvls .lvl-tag{font:800 11px 'Nunito',sans-serif;background:rgba(0,0,0,.22);padding:3px 8px;border-radius:999px}
+.btn-g1{background:linear-gradient(180deg,#30c96d,#1f994d)}
+.btn-g2{background:linear-gradient(180deg,#ff8e38,#e85224)}
+.btn-g3{background:linear-gradient(180deg,#20c4ff,#0b84e8)}
+/* Razor-sharp readable kbd pills everywhere */
+kbd{display:inline-block;background:linear-gradient(180deg,#fffdf5,#eef2f9)!important;color:#182a4d!important;border:2px solid #c7d4ea!important;border-bottom:3px solid #96abcc!important;border-radius:8px!important;padding:1px 7px!important;font:800 12px 'Nunito',sans-serif!important;box-shadow:0 2px 4px rgba(10,28,58,.18)!important;vertical-align:middle}
+/* Upgraded Loading Tips */
+#load-tip{margin:10px 0 0;background:rgba(16,36,72,.58);color:#fff8e6;padding:7px 18px;border-radius:999px;font:700 13px 'Nunito',sans-serif;max-width:86vw;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+#load-tip b{color:#ffd426}
+/* Upgraded Cara Main visual cards */
+.how-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;width:100%;margin:10px 0 14px;text-align:left}
+.how-card{background:linear-gradient(180deg,#f5f9ff,#e8f1ff);border-radius:16px;padding:12px;display:flex;gap:10px;align-items:flex-start;box-shadow:0 3px 0 #c6d6ee,inset 0 2px 0 #fff}
+.how-ico{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.how-card b{display:block;font:400 16px 'Lilita One',sans-serif;color:#182a4d;margin-bottom:2px}
+.how-card span{font:700 12.5px 'Nunito',sans-serif;color:#3d5370;line-height:1.35}
+.panel.wide{max-width:660px!important;width:92vw!important;border-radius:30px!important;background:linear-gradient(180deg,#fffdf8,#edf4ff)!important;box-shadow:0 14px 36px rgba(8,24,54,.42),inset 0 4px 0 #fff!important}
+.panel-ribbon{display:inline-block;background:linear-gradient(180deg,#ff8e38,#ff4d24);color:#fff;font:400 15px 'Lilita One',sans-serif;letter-spacing:1.2px;padding:5px 20px;border-radius:999px;box-shadow:0 4px 0 #b82d0b;margin-bottom:8px}
+.cred-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 16px;text-align:left}
+.cred-item{background:#eef4ff;border-radius:14px;padding:10px 12px;box-shadow:0 3px 0 #c8d8f0}
+.cred-item small{display:block;font:800 10.5px 'Nunito',sans-serif;color:#1466be;text-transform:uppercase;letter-spacing:.6px}
+.cred-item b{font:800 13.5px 'Nunito',sans-serif;color:#182a4d}
+/* Co-op difficulty bar */
+.coop-diff{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.coop-diff button{border-radius:999px;padding:6px 15px;border:none;cursor:pointer;font:800 12.5px 'Nunito',sans-serif;background:rgba(255,255,255,.18);color:#fff;box-shadow:0 3px 0 rgba(10,30,60,.25)}
+.coop-diff button.active{background:linear-gradient(180deg,#52e046,#25aa22);color:#fff;box-shadow:0 3px 0 #166e14}
+/* Cutscene Story Dialogue Bar (Latihan TTS) */
+#story-bar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);width:min(680px,94vw);background:linear-gradient(180deg,rgba(24,42,77,.96),rgba(14,28,54,.98));color:#fff;border-radius:24px;padding:14px 18px;box-shadow:0 12px 30px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.22);z-index:80;display:flex;align-items:center;gap:14px}
+#story-bar[hidden]{display:none!important}
+.story-badge{background:linear-gradient(180deg,#ffd426,#ff9f14);color:#182a4d;font:400 15px 'Lilita One',sans-serif;padding:6px 14px;border-radius:14px;flex-shrink:0;min-width:96px;text-align:center;box-shadow:0 3px 0 #b86c00}
+.story-text{flex:1;font:700 15px 'Nunito',sans-serif;line-height:1.35;color:#fff8eb}
+#story-skip{background:rgba(255,255,255,.16);color:#fff;border:none;border-radius:999px;padding:8px 16px;font:800 13px 'Nunito',sans-serif;cursor:pointer;flex-shrink:0}
+#story-skip:hover{background:rgba(255,255,255,.28)}
+.coop-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important;max-width:860px}
+
+/* v11: kursor tangan ikonik kartun + logo menu melayang + modal QR 4 pemain */
+html,body{
+  cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><path d='M7 3L23 16L15 17.5L19 26.5L15 28L11 19L6 23Z' fill='%23fffaf0' stroke='%2314243d' stroke-width='2.6' stroke-linejoin='round'/><path d='M9 6.5L19.5 15L14 16L10 10Z' fill='%23ffd426' opacity='.45'/></svg>") 6 3, auto;
+}
+button,a,.chip,.kid,.level,[role=button],#story-skip,#skip{
+  cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'><g transform='rotate(-12 14 14)'><path d='M13 4c-2 0-3 1.4-3 3.2V17l-2.8-2.2c-1.5-1.1-3.5-.7-4.2.8-.6 1.3-.1 2.9 1 3.8l7.2 6.8C13 28 15.2 29 17.8 29h4.6c3.8 0 6.6-2.9 6.6-6.8V15c0-1.8-1.2-3.1-2.8-3.1-.7 0-1.4.2-1.9.7-.4-1.3-1.5-2.2-2.9-2.2-.7 0-1.4.2-1.9.7-.4-1.3-1.5-2.2-2.9-2.2-.3 0-.6 0-.9.1V7.2C16 5.4 14.9 4 13 4z' fill='%23fffaf0' stroke='%2314243d' stroke-width='2.4' stroke-linejoin='round'/><rect x='11' y='26' width='15' height='5' rx='2.5' fill='%2320c4ff' stroke='%2314243d' stroke-width='2'/></g></svg>") 10 4, pointer!important;
+}
+@keyframes logoBob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.02)}}
+#menu .toy-logo{width:min(86vw,470px);margin:4px auto 0;flex-shrink:0;animation:logoBob 3.2s ease-in-out infinite;z-index:2;filter:drop-shadow(0 12px 18px rgba(8,28,62,.35))}
+#menu{justify-content:space-between!important;align-items:center!important;padding-top:calc(env(safe-area-inset-top,0px) + 2vh)!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 3vh)!important}
+#qrmodal{position:fixed;inset:0;z-index:80;background:rgba(9,24,48,.76);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px}
+#qrmodal[hidden]{display:none!important}
+.qr-card{width:min(540px,96vw);background:#fffaf0;color:#14243d;border-radius:26px;padding:22px 24px;box-shadow:0 18px 40px rgba(0,0,0,.38),inset 0 3px 0 #fff;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.qr-card h2{color:#14243d;text-shadow:none;font-size:28px;margin:0}
+.qr-wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:center;width:100%}
+#qr-svg{padding:10px;background:#fff;border-radius:18px;box-shadow:0 6px 18px rgba(20,36,61,.16)}
+.qr-side{flex:1;min-width:210px;display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.qr-url{font:800 13px 'Nunito',sans-serif;background:#e8f2ff;color:#0b4a9a;padding:8px 12px;border-radius:12px;word-break:break-all}
+.qr-status{font:600 12.5px/1.35 'Nunito',sans-serif;color:#3f5573}
+.qr-slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.qr-slot{background:#f0f4f8;border-radius:14px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:inset 0 0 0 2px rgba(20,36,61,.08)}
+.qr-slot.on{background:color-mix(in srgb,var(--sc) 18%,#fff);box-shadow:inset 0 0 0 3px var(--sc)}
+.qr-slot b{font:400 16px 'Lilita One',sans-serif;color:var(--sc)}
+.qr-slot span{font:800 12px 'Nunito',sans-serif}
+.qr-slot small{font:600 11px 'Nunito',sans-serif;color:#526780}
+
+
+/* === V12 POLISH: anti-numpuk HUD, alignment rapi, badge rintangan === */
+#hud-top{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;z-index:20;pointer-events:none;max-width:calc(100vw - 320px)}
+.hud-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:nowrap}
+#clock,#toren-hud,#coop-prog,#btn-pause,#goal-pill{position:static!important;transform:none!important;flex-shrink:0}
+#clock{font-size:24px!important;padding:2px 16px!important;line-height:1.25}
+#toren-hud{padding:4px 10px!important;white-space:nowrap}
+#coop-prog{background:linear-gradient(180deg,#32c86c,#21994d);color:#fff;border-radius:999px;padding:4px 14px;font:400 14px 'Lilita One',sans-serif;box-shadow:0 4px 12px rgba(8,26,56,.28),inset 0 2px 0 rgba(255,255,255,.35);white-space:nowrap}
+#btn-pause{pointer-events:auto!important;font-size:13px!important;padding:5px 12px!important;border-radius:999px!important;line-height:1.1}
+#goal-pill{padding:4px 14px!important;font-size:12px!important;max-width:100%!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#banner{top:calc(env(safe-area-inset-top,0px) + 114px)!important;z-index:22!important}
+.pc{max-width:210px;padding:4px 10px 4px 4px!important}
+.pc b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px;display:block;line-height:1.15}
+.pc .stat{gap:5px!important;line-height:1.2}
+.menu-sub{flex-wrap:wrap;justify-content:center;align-items:center;gap:8px!important;padding:8px 14px!important}
+.menu-sub button{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.level{width:206px!important;min-height:212px;justify-content:flex-start!important;text-align:center}
+.level b{font-size:16px;line-height:1.15;margin-top:2px}
+.level small{line-height:1.28;display:block}
+.g-tag{display:inline-block;background:linear-gradient(180deg,#ffe055,#ffaa14);color:#14243d;font:800 10.5px 'Nunito',sans-serif;padding:2px 9px;border-radius:999px;letter-spacing:.3px;box-shadow:0 2px 0 rgba(160,90,0,.35)}
+.mini .bm{background:#ffc933!important;border-radius:50%}
+.mini .gy{background:#00c8ff!important;border-radius:50%}
+.mini .cv{background:#ff7a2a!important}
+#levels{max-width:1120px!important;gap:12px!important}
+.qr-room-box{background:linear-gradient(180deg,#14243d,#1e375e);color:#fff;border-radius:14px;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.qr-room-box small{font:800 11px 'Nunito',sans-serif;letter-spacing:1px;opacity:.8}
+.qr-room-box b{font:400 28px 'Lilita One',sans-serif;color:#ffd426;letter-spacing:3px}
+#qr-svg{min-width:176px;min-height:176px;display:flex;align-items:center;justify-content:center}
+#qr-svg svg{width:168px;height:168px;display:block}
+#hp-badge{background:linear-gradient(180deg,#20b8ff,#0a6fe0);color:#fff;border-radius:999px;padding:4px 11px;font:800 12px 'Nunito',sans-serif;box-shadow:0 3px 10px rgba(8,26,56,.28);white-space:nowrap;flex-shrink:0}
+/* === V13 MOBILE TOUCH & READABILITY POLISH === */
+@media (pointer:coarse){
+  #dpad{width:176px!important;height:176px!important;background:rgba(16,32,60,.62)!important;border:4px solid rgba(255,255,255,.72)!important;box-shadow:0 8px 22px rgba(0,0,0,.3)}
+  #dpad span{color:rgba(255,255,255,.88)!important;font-size:30px!important;transition:color .06s,transform .06s}
+  #dpad span:nth-child(1){left:69px!important;top:10px!important}
+  #dpad span:nth-child(2){left:69px!important;bottom:10px!important}
+  #dpad span:nth-child(3){left:16px!important;top:64px!important}
+  #dpad span:nth-child(4){right:16px!important;top:64px!important}
+  #dpad[data-dir="0,-1"] span:nth-child(1),#dpad[data-dir="0,1"] span:nth-child(2),#dpad[data-dir="-1,0"] span:nth-child(3),#dpad[data-dir="1,0"] span:nth-child(4){color:#ffd426!important;text-shadow:0 0 10px rgba(255,212,38,.9)}
+  #go{width:118px!important;height:118px!important;font-size:28px!important;border:3px solid rgba(255,255,255,.75)!important;box-shadow:0 7px 0 #a83c0c,0 10px 20px rgba(0,0,0,.3)!important}
+  #dash{width:84px!important;height:84px!important;font-size:18px!important;color:#14243d!important;border:3px solid rgba(255,255,255,.85)!important;box-shadow:0 6px 0 #b87a00,0 8px 18px rgba(0,0,0,.28)!important}
+  #pad{padding:0 max(16px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))!important}
+}
+/* === V14 PODIUM ENDING & RINTANGAN ACAK POLISH === */
+.res-panel{max-width:min(580px,95vw)!important}
+.res-sub{font:800 13px 'Nunito',sans-serif;color:#2c4a75;margin:4px 0 8px;text-align:center}
+.res-btns{flex-wrap:wrap;justify-content:center;gap:8px!important}
+#res-arena{background:linear-gradient(180deg,#3ecbff,#0c75e8);color:#fff;box-shadow:0 4px 0 #074691}
+/* === V15 LOADING SCREEN & STAR 1-5 SELECTOR === */
+#loader{position:fixed;inset:0;z-index:999;background:radial-gradient(circle at 50% 25%,#1da8ff 0%,#0b4fa8 60%,#072c64 100%);display:flex;align-items:center;justify-content:center;padding:20px;transition:opacity .28s ease}
+#loader[hidden]{display:none!important}
+.ld-card{width:min(420px,92vw);text-align:center;color:#fff;display:flex;flex-direction:column;align-items:center;gap:14px}
+.ld-balloon{animation:ldBounce .75s cubic-bezier(.34,1.56,.64,1) infinite alternate;filter:drop-shadow(0 12px 18px rgba(0,0,0,.35))}
+@keyframes ldBounce{0%{transform:translateY(4px) scale(1.04,.94)}100%{transform:translateY(-16px) scale(.95,1.06)}}
+.ld-title{font:400 28px 'Lilita One',sans-serif;letter-spacing:.8px;text-shadow:0 4px 0 rgba(8,28,60,.45)}
+.ld-bar{width:100%;height:18px;background:rgba(8,28,60,.55);border-radius:999px;padding:3px;box-shadow:inset 0 2px 6px rgba(0,0,0,.4)}
+.ld-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#ffd426,#ff7a2a,#4ee675);transition:width .18s linear;box-shadow:0 0 12px rgba(255,212,38,.7)}
+.ld-tip{font:800 13.5px 'Nunito',sans-serif;color:#e8f4ff;background:rgba(255,255,255,.14);padding:8px 16px;border-radius:999px;line-height:1.35;max-width:96%}
+.star-sub{font:700 13.5px 'Nunito',sans-serif;color:#eaf4ff;margin:-6px 0 2px;text-align:center}
+.star-grid{display:grid;grid-template-columns:repeat(3,minmax(160px,1fr));gap:12px;width:min(760px,95vw);margin:4px 0}
+.star-card{background:linear-gradient(180deg,#fff,#eef5ff);color:#14243d;border:3px solid #c6d8f0;border-radius:18px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;cursor:pointer;box-shadow:0 6px 14px rgba(8,26,56,.22);transition:transform .1s,border-color .1s}
+.star-card:hover{transform:translateY(-4px);border-color:#ffd426}
+.star-card.s4{background:linear-gradient(180deg,#fff8e1,#ffe8a3);border-color:#f5b400}
+.star-card.s5{background:linear-gradient(180deg,#ffeaea,#ffd0b8);border-color:#ff5a2a}
+.star-card.s6{background:linear-gradient(180deg,#2d184d,#5c1a6e);border-color:#ffd426;color:#fff}
+.star-card.s6 b{color:#ffd426}
+.star-card.s6 small{color:#f3e8ff}
+.star-card.s6 .sc-tag{background:#ffd426;color:#14243d}
+.star-card.locked,.level.locked{opacity:.58;filter:grayscale(.55);cursor:not-allowed}
+.star-card.locked:hover,.level.locked:hover{transform:none!important;border-color:#9bb0cc!important}
+.lock-badge{display:inline-block;background:#14243d;color:#fff;font:800 10.5px 'Nunito',sans-serif;padding:2px 9px;border-radius:999px;margin-top:2px}
+.clear-badge{display:inline-block;background:#1ea846;color:#fff;font:800 10.5px 'Nunito',sans-serif;padding:2px 9px;border-radius:999px;margin-top:2px}
+#btn-party-unlock{background:linear-gradient(180deg,#a66bff,#6c32d6);color:#fff;font-size:13px;padding:8px 14px;box-shadow:0 4px 0 #481d99}
+.star-card .sc-stars{font-size:18px;letter-spacing:1px;line-height:1.1}
+.star-card b{font:400 17px 'Lilita One',sans-serif;color:#0b4fa8}
+.star-card.s5 b{color:#c7321f}
+.star-card small{font:700 11.5px 'Nunito',sans-serif;color:#3d5575;line-height:1.3}
+.star-card .sc-tag{margin-top:2px;font:800 10px 'Nunito',sans-serif;background:#14243d;color:#ffd426;padding:2px 8px;border-radius:999px}
+#res-star{background:linear-gradient(180deg,#ffe055,#ff9f0a);color:#14243d;box-shadow:0 4px 0 #b36b00}
+@media (max-width:760px){
+  .star-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+  .star-card.s5{grid-column:auto}
+  #hud-top{max-width:96vw;top:calc(env(safe-area-inset-top,0px) + 6px)}
+  #clock{font-size:19px!important;padding:2px 12px!important}
+  #toren-hud{font-size:10px!important;padding:2px 7px!important}
+  #toren-bar{width:32px!important}
+  #goal-pill{font-size:10.5px!important;padding:3px 10px!important}
+  #banner{top:calc(env(safe-area-inset-top,0px) + 78px)!important;font-size:14px!important}
+  .pc{max-width:155px}
+  .pc img{width:28px!important;height:33px!important}
+  .level{width:164px!important;min-height:190px}
+}
+
+
+/* joystick geser + HUD HP tidak menumpuk */
+#vig{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(120% 95% at 50% 42%,transparent 62%,rgba(20,30,50,.34)),linear-gradient(160deg,rgba(255,196,120,.10),transparent 45%)}
+#pad{inset:0!important;padding:0!important;display:block!important}
+#pad[hidden]{display:none!important}
+#zone{position:absolute;left:0;bottom:0;width:48%;height:72%;pointer-events:auto;touch-action:none}
+#dpad{position:absolute!important;left:calc(env(safe-area-inset-left,0px) + 92px);top:calc(100% - 92px - env(safe-area-inset-bottom,0px));width:128px!important;height:128px!important;transform:translate(-50%,-50%);pointer-events:none!important;opacity:.55;background:radial-gradient(circle,rgba(255,255,255,.12),rgba(14,30,56,.45))!important;border:3px solid rgba(255,255,255,.65)!important;border-radius:50%}
+#dpad.on{opacity:.95}
+#knob{position:absolute;left:35px;top:35px;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bcd3ee);box-shadow:0 6px 14px rgba(0,0,0,.35)}
+#acts{position:absolute!important;right:calc(env(safe-area-inset-right,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:12px!important}
+#go{width:100px!important;height:100px!important;opacity:.92}#dash{width:68px!important;height:68px!important;margin-right:16px;opacity:.9;font-size:16px!important}
+@media (pointer:coarse) and (orientation:landscape){
+.pc{transform:scale(.82);max-width:none;padding:3px 6px!important}.p0,.p2{transform-origin:top left}.p1,.p3{transform-origin:top right}
+.p2,.p3{top:calc(env(safe-area-inset-top,0px) + 62px)!important;bottom:auto!important}.pc img{display:none}
+#tut{display:none!important}}
+
+.pc{background:linear-gradient(180deg,#2b4a7d,#132647)!important;color:#fff!important;border-bottom:5px solid var(--c,#ffd426)!important;box-shadow:0 6px 16px rgba(5,14,32,.4)!important}
+.pc b,.pc small{color:#fff!important}
+.pc .stat{gap:4px!important;flex-wrap:nowrap!important;margin-top:2px}
+.pc .st{display:inline-flex;align-items:center;gap:2px;background:rgba(0,0,0,.32);border-radius:8px;padding:2px 5px;font:400 14px 'Lilita One',sans-serif;color:#fff}
+.pc .st svg{width:18px;height:18px}
+@media (pointer:coarse){.pc .st{font-size:12px;padding:1px 3px}.pc .st svg{width:15px;height:15px}}
+#banner{font-family:'Lilita One',sans-serif!important;letter-spacing:1px}
+#event-pill{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 82px);transform:translateX(-50%);z-index:15;background:#c7321f;border:3px solid #fff;border-radius:99px;padding:3px 18px;font:400 17px "Lilita One",sans-serif;white-space:nowrap;pointer-events:none}
+
+/* === V29 + V30: Cohesive UI & Mobile Landscape Layout Fix === */
+#hud .corner, .badge, .pcard {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: 16px !important;
+  box-shadow: 0 6px 18px rgba(10, 28, 56, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+}
+#hud-top {
+  gap: 5px !important;
+  filter: drop-shadow(0 4px 12px rgba(10, 28, 56, 0.25));
+}
+#clock {
+  letter-spacing: 0.5px;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 0 rgba(12, 32, 64, 0.14);
+}
+/* Fix: override bottom:200px from @media(pointer:coarse) so #banner never stretches vertically */
+#banner {
+  top: calc(env(safe-area-inset-top, 0px) + 86px) !important;
+  bottom: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  line-height: 1.25 !important;
+  background: linear-gradient(180deg, #16335d 0%, #0d2240 100%) !important;
+  color: #fff8e7 !important;
+  border: 2.5px solid #ffd84d !important;
+  border-radius: 999px !important;
+  padding: 5px 18px !important;
+  font-size: 15px !important;
+  box-shadow: 0 6px 18px rgba(8, 22, 46, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+  transition: transform 0.25s cubic-bezier(0.22, 1.4, 0.36, 1), opacity 0.2s ease !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 90vw;
+}
+#banner.on {
+  transform: translate(-50%, 0) scale(1) !important;
+}
+#shout {
+  text-shadow: 0 4px 0 #102444, 0 8px 22px rgba(8, 24, 52, 0.45) !important;
+  letter-spacing: 1.5px;
+}
+/* Fix: keep white speech bubbles clean & crisp with NO dark outline bleed */
+.float.bubble {
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 transparent !important;
+  background: #ffffff !important;
+  color: #14243d !important;
+  border: 2.5px solid #14243d !important;
+  border-radius: 14px 14px 14px 3px !important;
+  padding: 3px 10px !important;
+  font: 400 13px 'Lilita One', sans-serif !important;
+  letter-spacing: 0.2px !important;
+  line-height: 1.2 !important;
+  box-shadow: 0 4px 12px rgba(8, 22, 46, 0.28) !important;
+}
+.float.near, .float.gain {
+  text-shadow:
+    -2px -2px 0 #102444, 2px -2px 0 #102444,
+    -2px  2px 0 #102444, 2px  2px 0 #102444,
+    0 4px 10px rgba(8, 22, 46, 0.45) !important;
+  letter-spacing: 0.5px;
+}
+#result li {
+  border-radius: 14px !important;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  box-shadow: 0 5px 14px rgba(10, 28, 56, 0.14) !important;
+}
+#result li:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(10, 28, 56, 0.20) !important;
+}
+button, .chip {
+  transition: transform 0.14s cubic-bezier(0.22, 1.4, 0.36, 1), box-shadow 0.14s ease, filter 0.14s ease !important;
+}
+button:hover, .chip:hover {
+  filter: brightness(1.04);
+}
+button:active, .chip:active {
+  transform: translateY(2px) scale(0.98) !important;
+}
+#menu .toy-logo {
+  filter: drop-shadow(0 14px 24px rgba(8, 28, 62, 0.38)) !important;
+}
+/* Mobile & landscape phone polish */
+@media (pointer: coarse), (max-width: 920px) and (max-height: 500px) {
+  #banner {
+    top: calc(env(safe-area-inset-top, 0px) + 74px) !important;
+    bottom: auto !important;
+    height: auto !important;
+    font-size: 12.5px !important;
+    padding: 4px 14px !important;
+    border-width: 2px !important;
+    max-width: 82vw !important;
+  }
+  .float.bubble {
+    font-size: 11px !important;
+    padding: 2px 8px !important;
+    border-width: 2px !important;
+  }
+  .float.near { font-size: 22px !important; }
+  .float.gain { font-size: 15px !important; }
+  .p0, .p1 { top: calc(env(safe-area-inset-top, 0px) + 10px) !important; }
+  .p0, .p2 { left: calc(env(safe-area-inset-left, 0px) + 10px) !important; }
+  .p1, .p3 { right: calc(env(safe-area-inset-right, 0px) + 10px) !important; }
+  .p2, .p3 { top: calc(env(safe-area-inset-top, 0px) + 60px) !important; bottom: auto !important; }
+  #hud-top { top: calc(env(safe-area-inset-top, 0px) + 8px) !important; max-width: calc(100vw - 260px) !important; }
+  #clock { font-size: 19px !important; padding: 2px 12px !important; }
+  #goal-pill { font-size: 10.5px !important; padding: 3px 10px !important; }
+  #btn-pause { font-size: 11.5px !important; padding: 4px 10px !important; }
+}
+/* === V31: Portrait Phone Layout (no HUD/card/banner overlap) === */
+@media (orientation: portrait) and (max-width: 680px) {
+  #hud-top {
+    top: calc(env(safe-area-inset-top, 0px) + 6px) !important;
+    width: calc(100vw - 12px) !important;
+    max-width: calc(100vw - 12px) !important;
+    gap: 4px !important;
+  }
+  .hud-row { gap: 5px !important; }
+  #clock { font-size: 17px !important; padding: 2px 10px !important; }
+  #toren-hud { font-size: 10px !important; padding: 2px 7px !important; }
+  #toren-bar { width: 34px !important; }
+  #btn-pause { font-size: 11px !important; padding: 3px 10px !important; }
+  #goal-pill { font-size: 10px !important; padding: 2px 9px !important; max-width: 96vw !important; }
+  /* Clean 2x2 player card grid strictly below #hud-top */
+  .pc {
+    transform: none !important;
+    width: calc(50vw - 12px) !important;
+    max-width: calc(50vw - 12px) !important;
+    min-width: 0 !important;
+    padding: 3px 6px !important;
+    box-sizing: border-box !important;
+    border-radius: 12px !important;
+    border-bottom-width: 3px !important;
+    gap: 5px !important;
+  }
+  .pc img {
+    display: block !important;
+    width: 24px !important;
+    height: 28px !important;
+    flex-shrink: 0 !important;
+    border-radius: 7px !important;
+  }
+  .pc b { font-size: 11px !important; max-width: none !important; line-height: 1.15 !important; }
+  .pc .stat { gap: 2px !important; margin-top: 1px !important; }
+  .pc .st { font-size: 10px !important; padding: 1px 3px !important; border-radius: 5px !important; }
+  .pc .st svg { width: 12px !important; height: 12px !important; }
+  .p0, .p1 { top: calc(env(safe-area-inset-top, 0px) + 66px) !important; bottom: auto !important; }
+  .p2, .p3 { top: calc(env(safe-area-inset-top, 0px) + 112px) !important; bottom: auto !important; }
+  .p0, .p2 { left: 8px !important; right: auto !important; }
+  .p1, .p3 { right: 8px !important; left: auto !important; }
+  /* Banner sits cleanly BELOW the 2x2 cards, compact height */
+  #banner {
+    top: calc(env(safe-area-inset-top, 0px) + 166px) !important;
+    bottom: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-width: 92vw !important;
+    font-size: 12px !important;
+    padding: 5px 14px !important;
+    border-radius: 16px !important;
+    white-space: normal !important;
+    line-height: 1.25 !important;
+    text-align: center !important;
+  }
+  #tut {
+    top: calc(env(safe-area-inset-top, 0px) + 166px) !important;
+    bottom: auto !important;
+  }
+  .float.bubble {
+    font-size: 11px !important;
+    padding: 2px 8px !important;
+    border-width: 2px !important;
+  }
+}
+@media (max-width: 680px) and (orientation: landscape) {
+  #banner { font-size: 12px !important; padding: 4px 12px !important; }
+  #hud-top { max-width: 94vw !important; }
+}
+
+/* === V32: Lives pill icons === */
+.st.lives-st { background: rgba(199, 50, 31, 0.28) !important; border: 1px solid rgba(255, 110, 95, 0.55); gap: 1px !important; padding: 1px 4px !important; }
+.st.lives-st svg { width: 13px !important; height: 13px !important; }
+@media (orientation: portrait) and (max-width: 680px) {
+  .st.lives-st svg { width: 10px !important; height: 10px !important; }
+}
+@media (pointer: coarse) and (orientation: landscape) {
+  .st.lives-st svg { width: 11px !important; height: 11px !important; }
+}
+
+/* ===== Layar hasil & podium juara ===== */
+#result{justify-content:safe center;padding:10px;gap:0}
+#result .res-panel{width:min(620px,96vw);max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);padding:12px 14px 14px;gap:8px;overflow:hidden}
+#result #res-title{flex:none;margin:0;text-align:center;line-height:1.05;font-size:clamp(20px,6.5vmin,38px)}
+#result #res-body{flex:0 1 auto;min-height:0;width:100%;overflow:auto;display:flex;flex-direction:column;align-items:center;overscroll-behavior:contain;touch-action:pan-y}
+#result #res-body>*{flex-shrink:0}
+#result .res-btns{flex:none;width:100%;align-items:center}
+#result .res-btns button{flex:0 1 auto;margin:0!important;min-height:44px;padding:8px 18px!important;font-size:clamp(14px,3.8vmin,19px)!important;line-height:1.15}
+#result .juara-row{display:flex;justify-content:center;width:100%;flex-direction:row;gap:6px;margin:2px 0 8px;max-width:480px;align-items:flex-end}
+#result .jpod{flex:1 1 0;min-width:0;max-width:128px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+#result .jpod .av{position:relative;display:flex;flex-direction:column;align-items:center;animation:pod-turun .5s cubic-bezier(.3,1.5,.5,1) both;animation-delay:var(--d)}
+#result .jpod img{width:auto;height:clamp(48px,13vmin,76px);object-fit:contain;filter:drop-shadow(0 4px 4px rgba(0,0,0,.28))}
+#result .jpod.p1 img{height:clamp(58px,17vmin,100px);animation:pod-joget .8s ease-in-out 1.6s infinite}
+#result .jpod.p4 img{filter:grayscale(.45) drop-shadow(0 4px 4px rgba(0,0,0,.28))}
+#result .jpod .crown{font-size:clamp(18px,5vmin,28px);line-height:1;margin-bottom:-4px}
+#result .jpod b{font:800 13px 'Nunito',sans-serif;color:#14243d;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#result .jpod .anak-tangga{width:100%;margin-top:3px;border-radius:12px 12px 4px 4px;border:3px solid var(--aspal);border-top:8px solid var(--c);display:flex;box-sizing:border-box;flex-direction:column;align-items:center;justify-content:center;gap:1px;overflow:hidden;transform-origin:bottom;animation:pod-naik .45s ease-out both;animation-delay:var(--d)}
+#result .jpod .anak-tangga strong{font:400 clamp(19px,6.5vmin,38px)/1 'Lilita One',sans-serif;color:#14243d}
+#result .jpod .anak-tangga em{font:800 11px 'Nunito',sans-serif;font-style:normal;color:#14243d;white-space:nowrap}
+#result .jpod.p1 .anak-tangga{height:clamp(64px,19vmin,108px);background:linear-gradient(180deg,#ffe97d,#f5b301)}
+#result .jpod.p2 .anak-tangga{height:clamp(54px,14vmin,80px);background:linear-gradient(180deg,#f8fafc,#bfcbdc)}
+#result .jpod.p3 .anak-tangga{height:clamp(48px,11vmin,62px);background:linear-gradient(180deg,#ffdcb0,#e2863a)}
+#result .jpod.p4 .anak-tangga{height:clamp(46px,9vmin,52px);background:linear-gradient(180deg,#e6ecf3,#c3ccd8)}
+#result .res-side{width:100%;display:flex;flex-direction:column;align-items:center}
+#result .res-side .res-sub{margin:0 0 6px}
+#result .badges{margin:0;gap:5px}
+#result .badge{font-size:12px;line-height:1.3;padding:3px 10px;box-shadow:none!important}
+@keyframes pod-naik{from{transform:scaleY(0)}}
+@keyframes pod-turun{from{opacity:0;transform:translateY(-40px)}}
+@keyframes pod-joget{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-9px) rotate(-6deg)}70%{transform:translateY(-4px) rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){#result .jpod *{animation:none!important}}
+/* HP miring: podium di kiri, penghargaan di kanan */
+@media (max-height:520px) and (min-width:600px){
+  #result .res-panel{width:min(860px,96vw);max-width:96vw!important}
+  #result.juara #res-body{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:center}
+  #result.juara .juara-row{margin:0}
+  #result li{padding-top:2px;padding-bottom:2px}
+  #result li img{width:34px}
+  #result li em{font-size:24px}
+}
+
+/* === FLAT DESIGN TANPA OUTLINE (V42 Final Polish) === */
+.ui-ico,.tag-ico,.btn-ico,.hot-ico,.sc-star{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;flex-shrink:0}
+.tag-ico{width:14px;height:14px;margin-right:4px}
+.tag-ico svg,.btn-ico svg,.hot-ico svg,.ui-ico svg,.sc-star svg,.crown svg,.hen svg,.bigfx svg{width:100%;height:100%;display:block}
+.btn-ico{width:18px;height:18px;margin-right:5px;vertical-align:-3px}
+button .btn-ico:last-child{margin-right:0;margin-left:5px}
+.sc-star{width:15px;height:15px;margin:0 1px}
+.hot{display:none;align-items:center;gap:4px;padding:3px 10px!important;border:none!important;box-shadow:0 4px 12px rgba(226,59,46,.4)!important}
+.hot-ico{width:16px;height:16px}
+.hen{width:clamp(34px,6.5vmin,56px);height:clamp(34px,6.5vmin,56px);font-size:0!important;filter:drop-shadow(0 4px 6px rgba(10,24,48,.32))}
+.bigfx{width:clamp(120px,30vmin,260px);height:clamp(120px,30vmin,260px);font-size:0!important}
+.crown{display:inline-flex;width:clamp(22px,5.2vmin,34px);height:clamp(22px,5.2vmin,34px);margin-bottom:-2px;filter:drop-shadow(0 2px 4px rgba(160,100,0,.35))}
+.flow-row{align-items:center;gap:8px;font-weight:800}
+.flow-pill{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.94);color:#14243d;padding:5px 12px;border-radius:999px;font-family:'Lilita One',sans-serif;font-size:15px;box-shadow:0 4px 12px rgba(10,24,48,.16)}
+.flow-pill svg{width:18px;height:18px;display:block}
+.flow-arr{width:18px;height:18px;color:#fff;opacity:.85}
+.ico-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+#lb-url{border:1.5px solid rgba(20,36,61,.16)!important;background:#fff!important;color:#14243d!important;border-radius:10px!important;padding:5px 7px!important}
+button,.chip,.panel,.level,.kid,.star-card,.coop-card,.qr-card,.lb-join,#lobby .lb-card,#clock,#toren-hud,#coop-prog,#hp-badge,#goal-pill,#btn-pause,#banner,#event-pill,#card,#tut,#result li,#result .badge,#result .jpod .anak-tangga,.pc,.float.bubble,.mini{border-color:transparent!important}
+button,.chip{border:none!important;box-shadow:0 5px 14px rgba(8,24,52,.18)!important}
+button:hover,.chip:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(8,24,52,.22)!important}
+button:active,.chip:active{transform:translateY(1px) scale(.98)!important;box-shadow:0 2px 6px rgba(8,24,52,.16)!important}
+button:focus-visible,.chip:focus-visible{outline:3px solid #ffc933!important;outline-offset:2px!important}
+button.primary{border:none!important;box-shadow:0 6px 18px rgba(242,105,30,.36)!important}
+.chip.sel{border:none!important;box-shadow:0 4px 12px rgba(255,201,51,.42)!important}
+.panel,.coop-card,.qr-card,.lb-join{border:none!important;box-shadow:0 14px 36px rgba(8,24,52,.24)!important}
+#lobby .lb-card{border:none!important;box-shadow:0 10px 24px rgba(8,24,52,.26)!important}
+#lobby .lb-card.ready,.qr-slot.ready{outline:3px solid #2cd16d!important;outline-offset:0!important}
+kbd{border:1.5px solid rgba(20,36,61,.16)!important;box-shadow:0 1px 0 rgba(20,36,61,.12)!important}
+#toren-bar{border:none!important;background:rgba(20,36,61,.14)!important}
+#toren-hud.low{background:#ffe2dd!important;color:#c7321f!important;box-shadow:0 4px 12px rgba(199,50,31,.24)!important}
+#banner{border:none!important;background:#122b52!important;box-shadow:0 8px 22px rgba(8,22,46,.32)!important}
+#event-pill{border:none!important;background:#e03c2c!important;box-shadow:0 6px 16px rgba(199,50,31,.35)!important}
+.float.bubble{border:none!important;box-shadow:0 4px 14px rgba(8,22,46,.22)!important}
+.float.near,.float.gain{-webkit-text-stroke:0 transparent!important;text-shadow:0 3px 10px rgba(8,22,46,.55)!important}
+h2,.lb-top h2,.lb-card b{text-shadow:0 2px 8px rgba(8,24,52,.32)!important}
+#count,#shout{-webkit-text-stroke:0 transparent!important;text-shadow:0 6px 22px rgba(8,22,46,.46)!important}
+.pc{border:none!important;border-bottom:4px solid var(--c,#ffd426)!important;box-shadow:0 6px 18px rgba(6,18,40,.28)!important}
+#result li{border:none!important;border-left:10px solid var(--c)!important;box-shadow:0 4px 14px rgba(10,28,56,.12)!important}
+#result .jpod .anak-tangga{border:none!important;border-top:6px solid var(--c)!important;box-shadow:0 6px 16px rgba(10,28,56,.16)!important}
+.pips u{border:none!important;background:rgba(20,36,61,.18)}
+.pips u.on{background:#e03c2c!important}
+.mini{border:none!important;border-radius:8px;overflow:hidden}
+
+
+/* === V43 MARIO PARTY JAMBOREE MINIGAME SHOWCASE (Flat Tanpa Outline) === */
+.btn-mini-hub{background:linear-gradient(135deg,#ff4d6d,#ff8f3f)!important;color:#fff!important;box-shadow:0 6px 18px rgba(255,77,109,.38)!important}
+#minisel{gap:18px;padding:24px 16px}
+.mp-header{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.mp-badge{background:#ffc933;color:#14243d;font:400 13px 'Lilita One',sans-serif;letter-spacing:1.4px;padding:4px 14px;border-radius:999px;box-shadow:0 4px 12px rgba(255,201,51,.34)}
+.mp-sub{color:#e6f2ff;font-weight:700;font-size:14.5px;max-width:520px;margin:0}
+.mp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,260px));gap:16px;justify-content:center;width:100%;max-width:860px}
+.mp-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:20px 16px;border-radius:26px!important;background:#fff;color:#14243d;position:relative;overflow:hidden;box-shadow:0 14px 32px rgba(6,22,52,.28)!important}
+.mp-card::before{content:'';position:absolute;inset:0 0 auto 0;height:8px;background:var(--mc,#ff4d6d)}
+.mp-panas{--mc:#ff4d6d}.mp-sandal{--mc:#22c55e}.mp-ayam{--mc:#f59e0b}
+.mp-ico{width:76px;height:76px;border-radius:22px;background:color-mix(in srgb,var(--mc) 14%,#fff);display:grid;place-items:center;padding:10px}
+.mp-ico svg{width:100%;height:100%;display:block}
+.mp-pill{font:400 11px 'Lilita One',sans-serif;letter-spacing:1px;padding:3px 10px;border-radius:999px;background:var(--mc);color:#fff}
+.mp-card b{font-size:22px;color:#14243d;line-height:1.1}
+.mp-card small{font:700 13px/1.35 'Nunito',sans-serif;color:#4a6080}
+
+#mini-intro{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:space-between;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));pointer-events:none;background:linear-gradient(180deg,rgba(8,22,46,.32) 0%,transparent 35%,transparent 48%,rgba(8,22,46,.72) 100%)}
+.mi-topbar{display:flex;justify-content:space-between;align-items:center;pointer-events:auto}
+.mi-tag{background:var(--mc,#ff4d6d);color:#fff;font:400 15px 'Lilita One',sans-serif;letter-spacing:1.2px;padding:7px 18px;border-radius:999px;box-shadow:0 6px 16px rgba(6,22,52,.28)}
+.mi-voice-btn{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.94)!important;color:#14243d!important;font-size:14px!important;padding:7px 14px!important;border-radius:999px!important}
+.mi-sheet{pointer-events:auto;width:min(780px,100%);margin:0 auto;background:rgba(255,253,248,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:28px;padding:18px 20px;box-shadow:0 18px 46px rgba(6,22,52,.38);display:flex;flex-direction:column;gap:12px;color:#14243d;animation:pop .42s cubic-bezier(.2,1.4,.4,1) both}
+.mi-head{display:flex;align-items:center;gap:14px}
+.mi-emblem{width:68px;height:68px;flex-shrink:0;border-radius:20px;background:color-mix(in srgb,var(--mc,#ff4d6d) 16%,#fff);display:grid;place-items:center;padding:8px}
+.mi-emblem svg{width:100%;height:100%;display:block}
+.mi-kicker{font:800 11px 'Nunito',sans-serif;letter-spacing:1.2px;color:var(--mc,#ff4d6d)}
+.mi-titles h2{margin:0;text-align:left;color:#14243d!important;text-shadow:none!important;font-size:clamp(24px,4.5vw,34px);line-height:1.05}
+.mi-titles p{margin:2px 0 0;font:700 13.5px/1.3 'Nunito',sans-serif;color:#4a6080}
+.mi-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mi-step{background:#f1f5fb;border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px}
+.mi-step-num{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:var(--mc,#ff4d6d);color:#fff;font:400 15px 'Lilita One',sans-serif}
+.mi-step span{font:800 12.5px/1.25 'Nunito',sans-serif;color:#14243d}
+.mi-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mi-ctrl{background:#e8eff9;color:#1e3a5f;font:800 12px 'Nunito',sans-serif;padding:4px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:4px}
+.mi-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;align-items:center}
+.mi-actions button{font-size:17px!important;padding:10px 18px!important;border-radius:16px!important}
+#mi-practice{background:#20b8ff!important;color:#fff!important}
+#mi-play{background:linear-gradient(135deg,var(--mc,#ff4d6d),#ff9124)!important;color:#fff!important;font-size:20px!important;padding:11px 24px!important}
+
+#mini-practice-bar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:25;display:flex;align-items:center;gap:10px;background:rgba(16,38,72,.94);color:#fff;padding:8px 10px 8px 16px;border-radius:999px;box-shadow:0 12px 30px rgba(6,22,52,.38);max-width:94vw;flex-wrap:wrap;justify-content:center}
+.mpb-dot{width:10px;height:10px;border-radius:50%;background:#32e67c;box-shadow:0 0 0 4px rgba(50,230,124,.25)}
+#mini-practice-bar b{font-size:14px;letter-spacing:.6px}
+#mini-practice-bar span{font:700 12.5px 'Nunito',sans-serif;opacity:.9}
+#mpb-start{font-size:15px!important;padding:7px 16px!important;border-radius:999px!important;background:#ffc933!important;color:#14243d!important}
+
+@media(max-width:740px){
+  .mp-grid{grid-template-columns:1fr;max-width:340px}
+  .mi-steps{grid-template-columns:1fr}
+  .mi-head{align-items:flex-start}
+  .mi-actions{justify-content:stretch}
+  .mi-actions button{flex:1 1 auto}
+}
+
+.pc img{width:50px!important;height:56px!important;object-fit:cover;object-position:50% 0;border:2px solid #fff;flex:none}
+.pc .stat{font-size:15px!important;white-space:nowrap}
+@media (max-height:500px){.pc img{width:36px!important;height:40px!important}.pc .stat{font-size:13px!important}}
+@media (orientation:portrait) and (max-width:600px){.pc img{width:34px!important;height:40px!important}#banner{top:calc(env(safe-area-inset-top,0px) + 232px)!important;width:max-content;max-width:92vw;text-align:center}}
+</style>
+</head>
+<body>
+<div id="loader" hidden>
+  <div class="ld-card">
+    <div class="ld-balloon">
+      <svg viewBox="0 0 80 90" width="76" height="86" aria-hidden="true">
+        <defs><radialGradient id="ldGrad" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#9fe8ff"/><stop offset="55%" stop-color="#20b8ff"/><stop offset="100%" stop-color="#0666d6"/></radialGradient></defs>
+        <path d="M40 16 C64 16 70 40 66 56 C62 72 52 80 40 80 C28 80 18 72 14 56 C10 40 16 16 40 16Z" fill="url(#ldGrad)"/>
+        <path d="M35 16 L40 6 L45 16Z" fill="#ffd426"/>
+        <ellipse cx="29" cy="37" rx="6" ry="11" transform="rotate(-18 29 37)" fill="rgba(255,255,255,.55)"/>
+      </svg>
+    </div>
+    <div class="ld-title" id="ld-title">Menyiapkan Arena...</div>
+    <div class="ld-bar"><div class="ld-fill" id="ld-fill"></div></div>
+    <div class="ld-tip" id="ld-tip">Tip: Tendang kantong air ke lawan biar kaget!</div>
+  </div>
+</div>
+<div id="stage"></div>
+<div id="vig"></div><div id="flash"></div><div id="floats"></div>
+
+<div id="hud" hidden>
+  <div id="hud-top">
+    <div class="hud-row">
+      <div id="clock">2:30</div>
+      <div id="toren-hud" hidden title="Volume Toren Air Komplek">
+        <svg viewBox="0 0 24 24" width="16" height="16"><path d="M7 10h10v6a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-6z" fill="#20b8ff"/><path d="M8 10V7l4-3 4 3v3" fill="#ffc933"/><path d="M8 18l-1.8 4M16 18l1.8 4M8 20h8" stroke="#64748b" stroke-width="2" stroke-linecap="round"/></svg>
+        <div id="toren-bar"><div id="toren-fill"></div></div>
+        <span id="toren-pct">100%</span>
+      </div>
+      <div id="coop-prog" hidden>0 / 6</div>
+      <div id="hp-badge" hidden title="Kontroler HP terhubung">HP 0</div>
+      <button id="btn-pause">Jeda</button>
+    </div>
+    <div id="goal-pill" hidden><b>TUJUAN</b> <span id="goal-txt">Basahi semua lawan!</span></div>
+  </div>
+  <div id="players"></div>
+</div>
+<div id="pad" hidden><div id="zone"></div><div id="dpad"><div id="knob"></div></div><div id="acts"><button id="dash">DASH</button><button id="go">BYUR</button></div></div>
+<div id="event-pill" hidden></div><div id="shout" aria-live="polite"></div><div id="banner" role="status"></div><div id="card"></div><div id="count"></div><div id="tut" hidden></div>
+
+
+<section id="minisel" class="screen dim">
+  <div class="mp-header">
+    <span class="mp-badge">BYUR! V46 · MINIGAME SHOWCASE</span>
+    <h2>Pilih Minigame</h2>
+    <p class="mp-sub">Ada panggung tutorial 3D interaktif &amp; mode uji coba sebelum tanding!</p>
+  </div>
+  <div class="mp-grid">
+    <button type="button" class="mp-card mp-panas" data-mini-pick="panas">
+      <div class="mp-ico"><svg viewBox="0 0 48 48"><path d="M24 6c9 0 15 6.8 15 15.2 0 9-6.6 16.2-15 16.2S9 30.2 9 21.2C9 12.8 15 6 24 6z" fill="#ff4d6d"/><polygon points="20.5,37 24,42.5 27.5,37" fill="#ff4d6d"/><ellipse cx="18.2" cy="16.5" rx="3.2" ry="6" fill="#fff" opacity=".55"/></svg></div>
+      <span class="mp-pill">BALON PANAS</span>
+      <b>Oper Balonnya!</b>
+      <small>Tabrak teman untuk mengoper balon air sebelum meletus di atas kepalamu!</small>
+    </button>
+    <button type="button" class="mp-card mp-sandal" data-mini-pick="sandal">
+      <div class="mp-ico"><svg viewBox="0 0 48 48"><rect x="13" y="4" width="22" height="40" rx="11" fill="#fff"/><path d="M14 23l10-10 10 10-4 3.2-6-6.2-6 6.2z" fill="#ef3f4f"/></svg></div>
+      <span class="mp-pill">REAKSI KILAT</span>
+      <b>Hujan Sandal Emak!</b>
+      <small>Amati petak merah di lantai dan lari menghindar sebelum sandal mendarat!</small>
+    </button>
+    <button type="button" class="mp-card mp-ayam" data-mini-pick="ayam">
+      <div class="mp-ico"><svg viewBox="0 0 48 48"><path d="M20 6c3-3 7.5-2.2 9 1.5 3-.8 5.2 1.5 3.8 4.5-1.5 2.2-3.8 2.2-5.2 1.5H20z" fill="#e63946"/><ellipse cx="24" cy="28" rx="13.5" ry="12" fill="#fff7e6"/><circle cx="30" cy="17" r="7.5" fill="#fff7e6"/><polygon points="36,15.5 43.5,17.8 36,20" fill="#ff9f1c"/><circle cx="31.8" cy="15.5" r="1.8" fill="#14243d"/><ellipse cx="20.5" cy="28.5" rx="6.5" ry="4.5" fill="#f0d9b5"/><path d="M19 38v6M28 38v6" stroke="#ff9f1c" stroke-width="3.6" stroke-linecap="round"/></svg></div>
+      <span class="mp-pill">KEJAR-KEJARAN</span>
+      <b>Tangkap Ayam!</b>
+      <small>Adu cepat kejar ayam kampung yang lari gesit. Tangkap 3x untuk menang!</small>
+    </button>
+    <button type="button" class="mp-card mp-licin" data-mini-pick="licin">
+      <div class="mp-ico"><svg viewBox="0 0 48 48"><path d="M24 6c4 8 12 13 12 22a12 12 0 1 1-24 0c0-9 8-14 12-22z" fill="#06b6d4"/><path d="M18 28a6 6 0 0 0 6 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></div>
+      <span class="mp-pill">DORONG KE LAUT</span>
+      <b>Sumo Licin!</b>
+      <small>Seruduk lawan sampai nyemplung. Rakitnya menyusut!</small>
+    </button>
+    <button type="button" class="mp-card mp-tarkam" data-mini-pick="tarkam">
+      <div class="mp-ico"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#fff"/><polygon points="24,13 32,19 29,29 19,29 16,19" fill="#14243d"/><path d="M24 6v7M40 17l-8 2M34 38l-5-9M14 38l5-9M8 17l8 2" stroke="#f97316" stroke-width="3.2" stroke-linecap="round"/></svg></div>
+      <span class="mp-pill">ADU GOL</span>
+      <b>Gawang Tarkam!</b>
+      <small>Jaga gawangmu, bobol gawang lawan!</small>
+    </button>
+  </div>
+  <div class="row"><button data-go="menu">Kembali</button></div>
+</section>
+
+<div id="mini-intro" hidden>
+  <div class="mi-topbar">
+    <div class="mi-tag" id="mi-tag">MINIGAME</div>
+    <button type="button" id="mi-voice" class="mi-voice-btn" title="Ulangi suara panduan"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Suara</button>
+  </div>
+  <div class="mi-sheet" id="mi-sheet">
+    <div class="mi-head">
+      <div class="mi-emblem" id="mi-emblem"></div>
+      <div class="mi-titles">
+        <span class="mi-kicker" id="mi-kicker">MINIGAME SHOWCASE · V46</span>
+        <h2 id="mi-title">Oper Balonnya!</h2>
+        <p id="mi-desc">Tabrak lawan sebelum balon air raksasa meletus!</p>
+      </div>
+    </div>
+    <div class="mi-steps" id="mi-steps"></div>
+    <div class="mi-controls">
+      <span class="mi-ctrl"><kbd>WASD</kbd> / <kbd>Panah</kbd> Gerak</span>
+      <span class="mi-ctrl"><kbd>Spasi</kbd> / <kbd>Shift</kbd> Dash</span>
+      <span class="mi-ctrl">HP Controller: Joystick &amp; Dash</span>
+    </div>
+    <div class="mi-actions">
+      <button type="button" id="mi-back">Ganti Minigame</button>
+      <button type="button" id="mi-practice">Uji Coba Dulu</button>
+      <button type="button" id="mi-play" class="primary">MULAI TANDING!</button>
+    </div>
+  </div>
+</div>
+
+<div id="mini-practice-bar" hidden>
+  <span class="mpb-dot"></span>
+  <b>MODE UJI COBA</b>
+  <span>Coba gerak &amp; dash dulu biar makin jago!</span>
+  <button type="button" id="mpb-start" class="primary">GAS TANDING!</button>
+</div>
+
+<div id="story-bar" hidden>
+  <div class="story-badge" id="story-speaker">Pak Bara</div>
+  <div class="story-text" id="story-line">Halo rek! Sore ini panas banget di komplek Griya Sumber Asri!</div>
+  <button id="story-skip">Lewati</button>
+</div>
+<section id="boot" class="screen on">
+  <div class="toy-logo" aria-label="BYUR! Perang Komplek">
+  <svg viewBox="0 0 560 218" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="BYUR! Perang Komplek">
+    <defs>
+      <filter id="ds-boot" x="-18%" y="-18%" width="136%" height="150%">
+        <feDropShadow dx="0" dy="10" stdDeviation="6" flood-color="#061e45" flood-opacity="0.46"/>
+      </filter>
+      <linearGradient id="sp-boot" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#a8f3ff"/>
+        <stop offset="48%" stop-color="#19b8ff"/>
+        <stop offset="100%" stop-color="#0564d8"/>
+      </linearGradient>
+      <linearGradient id="shield-boot" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#1e4484"/>
+        <stop offset="55%" stop-color="#10254f"/>
+        <stop offset="100%" stop-color="#081633"/>
+      </linearGradient>
+      <linearGradient id="gold-boot" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#fff07a"/>
+        <stop offset="50%" stop-color="#ffc81f"/>
+        <stop offset="100%" stop-color="#e87b00"/>
+      </linearGradient>
+      <linearGradient id="rib-boot" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#ff7840"/>
+        <stop offset="52%" stop-color="#f24423"/>
+        <stop offset="100%" stop-color="#b82012"/>
+      </linearGradient>
+      <linearGradient id="lB-boot" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#ff9ca3"/><stop offset="45%" stop-color="#ff334b"/><stop offset="100%" stop-color="#b80f28"/>
+      </linearGradient>
+      <linearGradient id="lY-boot" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#fff799"/><stop offset="45%" stop-color="#ffd018"/><stop offset="100%" stop-color="#e07c00"/>
+      </linearGradient>
+      <linearGradient id="lU-boot" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#a8ff9e"/><stop offset="45%" stop-color="#3cd84e"/><stop offset="100%" stop-color="#118c2e"/>
+      </linearGradient>
+      <linearGradient id="lR-boot" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#a3f4ff"/><stop offset="45%" stop-color="#1cbaff"/><stop offset="100%" stop-color="#0066cf"/>
+      </linearGradient>
+      <linearGradient id="lX-boot" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#ffd585"/><stop offset="45%" stop-color="#ff831c"/><stop offset="100%" stop-color="#c43d08"/>
+      </linearGradient>
+      <radialGradient id="bal-boot" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#b8f6ff"/>
+        <stop offset="50%" stop-color="#22bcff"/>
+        <stop offset="100%" stop-color="#0459c7"/>
+      </radialGradient>
+    </defs>
+    <g filter="url(#ds-boot)" transform="rotate(-2.4 280 104)">
+      <!-- Exploding water splash crown behind badge -->
+      <path d="M98 48 C68 8, 22 6, 18 36 C2 28, -4 52, 24 68 C8 76, 14 96, 40 94 Z" fill="url(#sp-boot)" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M462 48 C492 8, 538 6, 542 36 C558 28, 564 52, 536 68 C552 76, 546 96, 520 94 Z" fill="url(#sp-boot)" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M180 34 C194 0, 232 4, 246 28 C264 -6, 304 -6, 318 28 C334 2, 372 2, 384 34 Z" fill="url(#sp-boot)" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+      <!-- Flying glossy droplets -->
+      <circle cx="62" cy="14" r="9" fill="#63e6ff" stroke="#fff" stroke-width="2.5"/>
+      <circle cx="496" cy="12" r="9.5" fill="#63e6ff" stroke="#fff" stroke-width="2.5"/>
+      <circle cx="282" cy="6" r="6.5" fill="#fff"/>
+      <circle cx="152" cy="14" r="5" fill="#fff" opacity=".9"/>
+      <circle cx="412" cy="14" r="5.5" fill="#fff" opacity=".9"/>
+
+      <!-- Outer sticker cushion + golden rim -->
+      <rect x="38" y="28" width="484" height="128" rx="48" fill="#fffdf6"/>
+      <rect x="46" y="36" width="468" height="112" rx="42" fill="url(#gold-boot)"/>
+      <!-- Deep glossy navy shield -->
+      <rect x="54" y="44" width="452" height="96" rx="36" fill="url(#shield-boot)"/>
+      <!-- Subtle sunburst highlight rays inside shield -->
+      <g opacity=".13" fill="#7be5ff">
+        <polygon points="280,92 140,44 195,44"/>
+        <polygon points="280,92 255,44 305,44"/>
+        <polygon points="280,92 365,44 420,44"/>
+        <polygon points="280,92 110,140 165,140"/>
+        <polygon points="280,92 395,140 450,140"/>
+      </g>
+      <!-- Top glossy glass arc -->
+      <path d="M84 62 Q280 34 476 62" stroke="#fff" stroke-width="4.5" stroke-linecap="round" fill="none" opacity=".24"/>
+
+      <!-- Mini Merah Putih pennant flair (nuansa Indonesia) -->
+      <g transform="translate(82 32) rotate(-14)">
+        <rect x="-2" y="-10" width="4" height="24" rx="2" fill="#f5f5f5"/>
+        <rect x="2" y="-10" width="22" height="7" rx="1" fill="#e01f26"/>
+        <rect x="2" y="-3" width="22" height="7" rx="1" fill="#fffdf8"/>
+      </g>
+
+      <!-- Chunky 3D Extruded Wordmark: BYUR! -->
+      <g font-family="'Lilita One',Impact,'Arial Black',sans-serif" text-anchor="middle" stroke-linejoin="round">
+        <!-- Extrusion shadow layer -->
+        <g transform="translate(0 7)" fill="#07152e" stroke="#07152e" stroke-width="9" paint-order="stroke">
+          <text x="118" y="122" font-size="96" transform="rotate(-7 118 96)">B</text>
+          <text x="198" y="119" font-size="96" transform="rotate(4 198 96)">Y</text>
+          <text x="278" y="122" font-size="96" transform="rotate(-3 278 96)">U</text>
+          <text x="358" y="119" font-size="96" transform="rotate(5 358 96)">R</text>
+          <text x="424" y="120" font-size="100" transform="rotate(11 424 96)">!</text>
+        </g>
+        <!-- Crisp white sticker outline + glossy gradient fill -->
+        <g stroke="#ffffff" stroke-width="6.5" paint-order="stroke">
+          <text x="118" y="122" font-size="96" fill="url(#lB-boot)" transform="rotate(-7 118 96)">B</text>
+          <text x="198" y="119" font-size="96" fill="url(#lY-boot)" transform="rotate(4 198 96)">Y</text>
+          <text x="278" y="122" font-size="96" fill="url(#lU-boot)" transform="rotate(-3 278 96)">U</text>
+          <text x="358" y="119" font-size="96" fill="url(#lR-boot)" transform="rotate(5 358 96)">R</text>
+          <text x="424" y="120" font-size="100" fill="url(#lX-boot)" transform="rotate(11 424 96)">!</text>
+        </g>
+        <!-- Crisp specular highlights -->
+        <ellipse cx="106" cy="64" rx="8" ry="4.5" transform="rotate(-22 106 64)" fill="#fff" opacity=".82"/>
+        <ellipse cx="188" cy="61" rx="7.5" ry="4" transform="rotate(-12 188 61)" fill="#fff" opacity=".85"/>
+        <ellipse cx="268" cy="63" rx="7.5" ry="4" transform="rotate(-14 268 63)" fill="#fff" opacity=".82"/>
+        <ellipse cx="348" cy="61" rx="7.5" ry="4" transform="rotate(-10 348 61)" fill="#fff" opacity=".85"/>
+        <circle cx="424" cy="56" r="4.5" fill="#fff" opacity=".88"/>
+      </g>
+
+      <!-- Glossy 3D Water Balloon badge on right shoulder -->
+      <g transform="translate(486 44) rotate(14)">
+        <path d="M-7 -20 L0 -30 L7 -20 Z" fill="#ffd426"/>
+        <path d="M0 -20 C18 -20 22 -2 19 10 C16 22 9 27 0 27 C-9 27 -16 22 -19 10 C-22 -2 -18 -20 0 -20 Z" fill="url(#bal-boot)" stroke="#fff" stroke-width="3"/>
+        <ellipse cx="-7" cy="-5" rx="4.5" ry="8" transform="rotate(-20 -7 -5)" fill="#fff" opacity=".7"/>
+      </g>
+
+      <!-- Swanky Ribbon Banner: PERANG KOMPLEK -->
+      <g transform="translate(0 4)">
+        <!-- ribbon tails -->
+        <polygon points="84,154 128,142 128,180 84,180 98,167" fill="#9c1b10" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round"/>
+        <polygon points="476,154 432,142 432,180 476,180 462,167" fill="#9c1b10" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round"/>
+        <!-- main badge -->
+        <rect x="112" y="132" width="336" height="48" rx="24" fill="#fffdf6"/>
+        <rect x="119" y="138" width="322" height="36" rx="18" fill="url(#rib-boot)"/>
+        <path d="M138 144 H422" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".35"/>
+        <text x="280" y="164" text-anchor="middle" font-family="'Lilita One',Impact,sans-serif" font-size="25" letter-spacing="2.8" fill="#fff8d6" stroke="#7a1208" stroke-width="3" paint-order="stroke">PERANG KOMPLEK</text>
+      </g>
+    </g>
+  </svg>
+</div>
+  <div id="load-wrap"><div id="load-fill"></div></div>
+  <p id="loading">Menyiapkan arena 3D...</p>
+  <p id="load-tip"><b>TIPS:</b> Pilah sampah ke Tong Hijau & Kuning buat dapat perisai Jas Hujan!</p>
+  <button id="start" class="primary" hidden>MULAI MAIN</button>
+  <button id="retry" onclick="location.reload()" hidden>Coba lagi</button>
+</section>
+
+<style>
+#qr-open{display:none!important}
+.screen.on>*{animation:pop .45s cubic-bezier(.2,1.5,.4,1) backwards}.screen.on>*:nth-child(2){animation-delay:.08s}.screen.on>*:nth-child(3){animation-delay:.16s}
+@keyframes pop{from{opacity:0;transform:translateY(26px) scale(.92)}}
+#lobby{justify-content:safe center;gap:12px;padding:12px;background:linear-gradient(rgba(12,60,130,.55),rgba(9,24,48,.85))}
+.lb-top,.lb-bar{width:100%;max-width:1100px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.lb-top h2{margin:0;color:var(--kuning);text-shadow:0 4px 0 var(--aspal)}
+.lb-main{width:100%;max-width:1100px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.lb-join{background:var(--krem);color:var(--aspal);border:4px solid var(--aspal);border-radius:22px;padding:10px;text-align:center;width:190px;box-shadow:0 8px 0 var(--aspal)}
+.lb-join svg{width:100%;height:auto;display:block}.lb-join b{display:block;font:400 34px 'Lilita One',sans-serif;letter-spacing:6px}
+#lb-cards{flex:1;min-width:260px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#lobby .lb-card{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding:8px 4px;min-width:0;border:4px solid var(--aspal);border-radius:22px;color:#fff;background:linear-gradient(#ffffff22,var(--c));box-shadow:0 8px 0 var(--aspal);opacity:.6}
+#lobby .lb-card.human{opacity:1}#lobby .lb-card.ready{border-color:#fff;box-shadow:0 0 0 5px #37c35a,0 8px 0 var(--aspal)}
+.lb-card em{font:400 22px 'Lilita One',sans-serif}.lb-card b{font:400 18px 'Lilita One',sans-serif;text-shadow:0 2px 0 var(--aspal)}
+.lb-card small{background:var(--aspal);border-radius:99px;padding:2px 8px;font-size:11px}
+.lb-card img{width:100%;max-height:34vh;object-fit:contain;animation:bob 1.6s ease-in-out infinite;animation-delay:calc(var(--i)*-.4s)}
+@keyframes bob{50%{transform:translateY(-8px) scale(1.03)}}
+#lb-url{width:100%;font-size:11px;padding:4px;border-radius:8px;border:2px solid var(--aspal);user-select:text;-webkit-user-select:text;margin-bottom:6px}#lobby #lb-copy{font-size:15px;padding:8px;width:100%}
+#lobby #lb-go:disabled{filter:grayscale(1);opacity:.7}
+@media(max-width:700px){#lb-cards{grid-template-columns:repeat(2,1fr)}.lb-card img{max-height:14vh}.lb-join{width:140px}}
+@media(prefers-reduced-motion:reduce){.screen.on>*,.lb-card img{animation:none}}
+</style>
+<section id="splash" class="screen">
+  <div id="splash-logo"><div class="toy-logo" aria-label="BYUR! Perang Komplek">
+  <svg viewBox="0 0 560 218" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="BYUR! Perang Komplek">
+    <defs>
+      <filter id="ds-splash" x="-18%" y="-18%" width="136%" height="150%">
+        <feDropShadow dx="0" dy="10" stdDeviation="6" flood-color="#061e45" flood-opacity="0.46"/>
+      </filter>
+      <linearGradient id="sp-splash" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#a8f3ff"/>
+        <stop offset="48%" stop-color="#19b8ff"/>
+        <stop offset="100%" stop-color="#0564d8"/>
+      </linearGradient>
+      <linearGradient id="shield-splash" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#1e4484"/>
+        <stop offset="55%" stop-color="#10254f"/>
+        <stop offset="100%" stop-color="#081633"/>
+      </linearGradient>
+      <linearGradient id="gold-splash" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#fff07a"/>
+        <stop offset="50%" stop-color="#ffc81f"/>
+        <stop offset="100%" stop-color="#e87b00"/>
+      </linearGradient>
+      <linearGradient id="rib-splash" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#ff7840"/>
+        <stop offset="52%" stop-color="#f24423"/>
+        <stop offset="100%" stop-color="#b82012"/>
+      </linearGradient>
+      <linearGradient id="lB-splash" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#ff9ca3"/><stop offset="45%" stop-color="#ff334b"/><stop offset="100%" stop-color="#b80f28"/>
+      </linearGradient>
+      <linearGradient id="lY-splash" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#fff799"/><stop offset="45%" stop-color="#ffd018"/><stop offset="100%" stop-color="#e07c00"/>
+      </linearGradient>
+      <linearGradient id="lU-splash" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#a8ff9e"/><stop offset="45%" stop-color="#3cd84e"/><stop offset="100%" stop-color="#118c2e"/>
+      </linearGradient>
+      <linearGradient id="lR-splash" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#a3f4ff"/><stop offset="45%" stop-color="#1cbaff"/><stop offset="100%" stop-color="#0066cf"/>
+      </linearGradient>
+      <linearGradient id="lX-splash" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#ffd585"/><stop offset="45%" stop-color="#ff831c"/><stop offset="100%" stop-color="#c43d08"/>
+      </linearGradient>
+      <radialGradient id="bal-splash" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#b8f6ff"/>
+        <stop offset="50%" stop-color="#22bcff"/>
+        <stop offset="100%" stop-color="#0459c7"/>
+      </radialGradient>
+    </defs>
+    <g filter="url(#ds-splash)" transform="rotate(-2.4 280 104)">
+      <!-- Exploding water splash crown behind badge -->
+      <path d="M98 48 C68 8, 22 6, 18 36 C2 28, -4 52, 24 68 C8 76, 14 96, 40 94 Z" fill="url(#sp-splash)" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M462 48 C492 8, 538 6, 542 36 C558 28, 564 52, 536 68 C552 76, 546 96, 520 94 Z" fill="url(#sp-splash)" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M180 34 C194 0, 232 4, 246 28 C264 -6, 304 -6, 318 28 C334 2, 372 2, 384 34 Z" fill="url(#sp-splash)" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+      <!-- Flying glossy droplets -->
+      <circle cx="62" cy="14" r="9" fill="#63e6ff" stroke="#fff" stroke-width="2.5"/>
+      <circle cx="496" cy="12" r="9.5" fill="#63e6ff" stroke="#fff" stroke-width="2.5"/>
+      <circle cx="282" cy="6" r="6.5" fill="#fff"/>
+      <circle cx="152" cy="14" r="5" fill="#fff" opacity=".9"/>
+      <circle cx="412" cy="14" r="5.5" fill="#fff" opacity=".9"/>
+
+      <!-- Outer sticker cushion + golden rim -->
+      <rect x="38" y="28" width="484" height="128" rx="48" fill="#fffdf6"/>
+      <rect x="46" y="36" width="468" height="112" rx="42" fill="url(#gold-splash)"/>
+      <!-- Deep glossy navy shield -->
+      <rect x="54" y="44" width="452" height="96" rx="36" fill="url(#shield-splash)"/>
+      <!-- Subtle sunburst highlight rays inside shield -->
+      <g opacity=".13" fill="#7be5ff">
+        <polygon points="280,92 140,44 195,44"/>
+        <polygon points="280,92 255,44 305,44"/>
+        <polygon points="280,92 365,44 420,44"/>
+        <polygon points="280,92 110,140 165,140"/>
+        <polygon points="280,92 395,140 450,140"/>
+      </g>
+      <!-- Top glossy glass arc -->
+      <path d="M84 62 Q280 34 476 62" stroke="#fff" stroke-width="4.5" stroke-linecap="round" fill="none" opacity=".24"/>
+
+      <!-- Mini Merah Putih pennant flair (nuansa Indonesia) -->
+      <g transform="translate(82 32) rotate(-14)">
+        <rect x="-2" y="-10" width="4" height="24" rx="2" fill="#f5f5f5"/>
+        <rect x="2" y="-10" width="22" height="7" rx="1" fill="#e01f26"/>
+        <rect x="2" y="-3" width="22" height="7" rx="1" fill="#fffdf8"/>
+      </g>
+
+      <!-- Chunky 3D Extruded Wordmark: BYUR! -->
+      <g font-family="'Lilita One',Impact,'Arial Black',sans-serif" text-anchor="middle" stroke-linejoin="round">
+        <!-- Extrusion shadow layer -->
+        <g transform="translate(0 7)" fill="#07152e" stroke="#07152e" stroke-width="9" paint-order="stroke">
+          <text x="118" y="122" font-size="96" transform="rotate(-7 118 96)">B</text>
+          <text x="198" y="119" font-size="96" transform="rotate(4 198 96)">Y</text>
+          <text x="278" y="122" font-size="96" transform="rotate(-3 278 96)">U</text>
+          <text x="358" y="119" font-size="96" transform="rotate(5 358 96)">R</text>
+          <text x="424" y="120" font-size="100" transform="rotate(11 424 96)">!</text>
+        </g>
+        <!-- Crisp white sticker outline + glossy gradient fill -->
+        <g stroke="#ffffff" stroke-width="6.5" paint-order="stroke">
+          <text x="118" y="122" font-size="96" fill="url(#lB-splash)" transform="rotate(-7 118 96)">B</text>
+          <text x="198" y="119" font-size="96" fill="url(#lY-splash)" transform="rotate(4 198 96)">Y</text>
+          <text x="278" y="122" font-size="96" fill="url(#lU-splash)" transform="rotate(-3 278 96)">U</text>
+          <text x="358" y="119" font-size="96" fill="url(#lR-splash)" transform="rotate(5 358 96)">R</text>
+          <text x="424" y="120" font-size="100" fill="url(#lX-splash)" transform="rotate(11 424 96)">!</text>
+        </g>
+        <!-- Crisp specular highlights -->
+        <ellipse cx="106" cy="64" rx="8" ry="4.5" transform="rotate(-22 106 64)" fill="#fff" opacity=".82"/>
+        <ellipse cx="188" cy="61" rx="7.5" ry="4" transform="rotate(-12 188 61)" fill="#fff" opacity=".85"/>
+        <ellipse cx="268" cy="63" rx="7.5" ry="4" transform="rotate(-14 268 63)" fill="#fff" opacity=".82"/>
+        <ellipse cx="348" cy="61" rx="7.5" ry="4" transform="rotate(-10 348 61)" fill="#fff" opacity=".85"/>
+        <circle cx="424" cy="56" r="4.5" fill="#fff" opacity=".88"/>
+      </g>
+
+      <!-- Glossy 3D Water Balloon badge on right shoulder -->
+      <g transform="translate(486 44) rotate(14)">
+        <path d="M-7 -20 L0 -30 L7 -20 Z" fill="#ffd426"/>
+        <path d="M0 -20 C18 -20 22 -2 19 10 C16 22 9 27 0 27 C-9 27 -16 22 -19 10 C-22 -2 -18 -20 0 -20 Z" fill="url(#bal-splash)" stroke="#fff" stroke-width="3"/>
+        <ellipse cx="-7" cy="-5" rx="4.5" ry="8" transform="rotate(-20 -7 -5)" fill="#fff" opacity=".7"/>
+      </g>
+
+      <!-- Swanky Ribbon Banner: PERANG KOMPLEK -->
+      <g transform="translate(0 4)">
+        <!-- ribbon tails -->
+        <polygon points="84,154 128,142 128,180 84,180 98,167" fill="#9c1b10" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round"/>
+        <polygon points="476,154 432,142 432,180 476,180 462,167" fill="#9c1b10" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round"/>
+        <!-- main badge -->
+        <rect x="112" y="132" width="336" height="48" rx="24" fill="#fffdf6"/>
+        <rect x="119" y="138" width="322" height="36" rx="18" fill="url(#rib-splash)"/>
+        <path d="M138 144 H422" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".35"/>
+        <text x="280" y="164" text-anchor="middle" font-family="'Lilita One',Impact,sans-serif" font-size="25" letter-spacing="2.8" fill="#fff8d6" stroke="#7a1208" stroke-width="3" paint-order="stroke">PERANG KOMPLEK</text>
+      </g>
+    </g>
+  </svg>
+</div></div>
+  <button id="skip" hidden>Lewati</button>
+</section>
+
+<section id="menu" class="screen">
+  <div class="toy-logo" aria-label="BYUR! Perang Komplek">
+  <svg viewBox="0 0 560 218" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="BYUR! Perang Komplek">
+    <defs>
+      <filter id="ds-menu" x="-18%" y="-18%" width="136%" height="150%">
+        <feDropShadow dx="0" dy="10" stdDeviation="6" flood-color="#061e45" flood-opacity="0.46"/>
+      </filter>
+      <linearGradient id="sp-menu" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#a8f3ff"/>
+        <stop offset="48%" stop-color="#19b8ff"/>
+        <stop offset="100%" stop-color="#0564d8"/>
+      </linearGradient>
+      <linearGradient id="shield-menu" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#1e4484"/>
+        <stop offset="55%" stop-color="#10254f"/>
+        <stop offset="100%" stop-color="#081633"/>
+      </linearGradient>
+      <linearGradient id="gold-menu" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#fff07a"/>
+        <stop offset="50%" stop-color="#ffc81f"/>
+        <stop offset="100%" stop-color="#e87b00"/>
+      </linearGradient>
+      <linearGradient id="rib-menu" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#ff7840"/>
+        <stop offset="52%" stop-color="#f24423"/>
+        <stop offset="100%" stop-color="#b82012"/>
+      </linearGradient>
+      <linearGradient id="lB-menu" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#ff9ca3"/><stop offset="45%" stop-color="#ff334b"/><stop offset="100%" stop-color="#b80f28"/>
+      </linearGradient>
+      <linearGradient id="lY-menu" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#fff799"/><stop offset="45%" stop-color="#ffd018"/><stop offset="100%" stop-color="#e07c00"/>
+      </linearGradient>
+      <linearGradient id="lU-menu" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#a8ff9e"/><stop offset="45%" stop-color="#3cd84e"/><stop offset="100%" stop-color="#118c2e"/>
+      </linearGradient>
+      <linearGradient id="lR-menu" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#a3f4ff"/><stop offset="45%" stop-color="#1cbaff"/><stop offset="100%" stop-color="#0066cf"/>
+      </linearGradient>
+      <linearGradient id="lX-menu" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#ffd585"/><stop offset="45%" stop-color="#ff831c"/><stop offset="100%" stop-color="#c43d08"/>
+      </linearGradient>
+      <radialGradient id="bal-menu" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#b8f6ff"/>
+        <stop offset="50%" stop-color="#22bcff"/>
+        <stop offset="100%" stop-color="#0459c7"/>
+      </radialGradient>
+    </defs>
+    <g filter="url(#ds-menu)" transform="rotate(-2.4 280 104)">
+      <!-- Exploding water splash crown behind badge -->
+      <path d="M98 48 C68 8, 22 6, 18 36 C2 28, -4 52, 24 68 C8 76, 14 96, 40 94 Z" fill="url(#sp-menu)" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M462 48 C492 8, 538 6, 542 36 C558 28, 564 52, 536 68 C552 76, 546 96, 520 94 Z" fill="url(#sp-menu)" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M180 34 C194 0, 232 4, 246 28 C264 -6, 304 -6, 318 28 C334 2, 372 2, 384 34 Z" fill="url(#sp-menu)" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+      <!-- Flying glossy droplets -->
+      <circle cx="62" cy="14" r="9" fill="#63e6ff" stroke="#fff" stroke-width="2.5"/>
+      <circle cx="496" cy="12" r="9.5" fill="#63e6ff" stroke="#fff" stroke-width="2.5"/>
+      <circle cx="282" cy="6" r="6.5" fill="#fff"/>
+      <circle cx="152" cy="14" r="5" fill="#fff" opacity=".9"/>
+      <circle cx="412" cy="14" r="5.5" fill="#fff" opacity=".9"/>
+
+      <!-- Outer sticker cushion + golden rim -->
+      <rect x="38" y="28" width="484" height="128" rx="48" fill="#fffdf6"/>
+      <rect x="46" y="36" width="468" height="112" rx="42" fill="url(#gold-menu)"/>
+      <!-- Deep glossy navy shield -->
+      <rect x="54" y="44" width="452" height="96" rx="36" fill="url(#shield-menu)"/>
+      <!-- Subtle sunburst highlight rays inside shield -->
+      <g opacity=".13" fill="#7be5ff">
+        <polygon points="280,92 140,44 195,44"/>
+        <polygon points="280,92 255,44 305,44"/>
+        <polygon points="280,92 365,44 420,44"/>
+        <polygon points="280,92 110,140 165,140"/>
+        <polygon points="280,92 395,140 450,140"/>
+      </g>
+      <!-- Top glossy glass arc -->
+      <path d="M84 62 Q280 34 476 62" stroke="#fff" stroke-width="4.5" stroke-linecap="round" fill="none" opacity=".24"/>
+
+      <!-- Mini Merah Putih pennant flair (nuansa Indonesia) -->
+      <g transform="translate(82 32) rotate(-14)">
+        <rect x="-2" y="-10" width="4" height="24" rx="2" fill="#f5f5f5"/>
+        <rect x="2" y="-10" width="22" height="7" rx="1" fill="#e01f26"/>
+        <rect x="2" y="-3" width="22" height="7" rx="1" fill="#fffdf8"/>
+      </g>
+
+      <!-- Chunky 3D Extruded Wordmark: BYUR! -->
+      <g font-family="'Lilita One',Impact,'Arial Black',sans-serif" text-anchor="middle" stroke-linejoin="round">
+        <!-- Extrusion shadow layer -->
+        <g transform="translate(0 7)" fill="#07152e" stroke="#07152e" stroke-width="9" paint-order="stroke">
+          <text x="118" y="122" font-size="96" transform="rotate(-7 118 96)">B</text>
+          <text x="198" y="119" font-size="96" transform="rotate(4 198 96)">Y</text>
+          <text x="278" y="122" font-size="96" transform="rotate(-3 278 96)">U</text>
+          <text x="358" y="119" font-size="96" transform="rotate(5 358 96)">R</text>
+          <text x="424" y="120" font-size="100" transform="rotate(11 424 96)">!</text>
+        </g>
+        <!-- Crisp white sticker outline + glossy gradient fill -->
+        <g stroke="#ffffff" stroke-width="6.5" paint-order="stroke">
+          <text x="118" y="122" font-size="96" fill="url(#lB-menu)" transform="rotate(-7 118 96)">B</text>
+          <text x="198" y="119" font-size="96" fill="url(#lY-menu)" transform="rotate(4 198 96)">Y</text>
+          <text x="278" y="122" font-size="96" fill="url(#lU-menu)" transform="rotate(-3 278 96)">U</text>
+          <text x="358" y="119" font-size="96" fill="url(#lR-menu)" transform="rotate(5 358 96)">R</text>
+          <text x="424" y="120" font-size="100" fill="url(#lX-menu)" transform="rotate(11 424 96)">!</text>
+        </g>
+        <!-- Crisp specular highlights -->
+        <ellipse cx="106" cy="64" rx="8" ry="4.5" transform="rotate(-22 106 64)" fill="#fff" opacity=".82"/>
+        <ellipse cx="188" cy="61" rx="7.5" ry="4" transform="rotate(-12 188 61)" fill="#fff" opacity=".85"/>
+        <ellipse cx="268" cy="63" rx="7.5" ry="4" transform="rotate(-14 268 63)" fill="#fff" opacity=".82"/>
+        <ellipse cx="348" cy="61" rx="7.5" ry="4" transform="rotate(-10 348 61)" fill="#fff" opacity=".85"/>
+        <circle cx="424" cy="56" r="4.5" fill="#fff" opacity=".88"/>
+      </g>
+
+      <!-- Glossy 3D Water Balloon badge on right shoulder -->
+      <g transform="translate(486 44) rotate(14)">
+        <path d="M-7 -20 L0 -30 L7 -20 Z" fill="#ffd426"/>
+        <path d="M0 -20 C18 -20 22 -2 19 10 C16 22 9 27 0 27 C-9 27 -16 22 -19 10 C-22 -2 -18 -20 0 -20 Z" fill="url(#bal-menu)" stroke="#fff" stroke-width="3"/>
+        <ellipse cx="-7" cy="-5" rx="4.5" ry="8" transform="rotate(-20 -7 -5)" fill="#fff" opacity=".7"/>
+      </g>
+
+      <!-- Swanky Ribbon Banner: PERANG KOMPLEK -->
+      <g transform="translate(0 4)">
+        <!-- ribbon tails -->
+        <polygon points="84,154 128,142 128,180 84,180 98,167" fill="#9c1b10" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round"/>
+        <polygon points="476,154 432,142 432,180 476,180 462,167" fill="#9c1b10" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round"/>
+        <!-- main badge -->
+        <rect x="112" y="132" width="336" height="48" rx="24" fill="#fffdf6"/>
+        <rect x="119" y="138" width="322" height="36" rx="18" fill="url(#rib-menu)"/>
+        <path d="M138 144 H422" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".35"/>
+        <text x="280" y="164" text-anchor="middle" font-family="'Lilita One',Impact,sans-serif" font-size="25" letter-spacing="2.8" fill="#fff8d6" stroke="#7a1208" stroke-width="3" paint-order="stroke">PERANG KOMPLEK</text>
+      </g>
+    </g>
+  </svg>
+</div>
+  <div class="menu-dock">
+    <div class="menu-primary">
+      <button class="primary" data-go="setup" autofocus><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 2.5C9.5 6.5 5.5 10.2 5.5 14a6.5 6.5 0 0 0 13 0c0-3.8-4-7.5-6.5-11.5z" fill="#fff"/><ellipse cx="9.8" cy="13.5" rx="1.4" ry="2.4" fill="#a8eeff" opacity=".7"/></svg></span>MABAR</button>
+      <button class="primary" data-go="coop"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v9l-8 4-8-4V8z" fill="#ffc933"/><path d="M12 12l8-4v9l-8 4V12z" fill="#f0a800"/><path d="M4 8l8 4 8-4-8-4-8 4z" fill="#ffe175"/></svg></span>MODE CO-OP</button>
+      <button class="primary btn-mini-hub" data-go="minisel"><span class="ico"><svg viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="19" height="11" rx="5" fill="#ff4d6d"/><circle cx="7.8" cy="12" r="2.2" fill="#fff"/><circle cx="15.8" cy="10.4" r="1.4" fill="#ffe169"/><circle cx="17.8" cy="13.2" r="1.4" fill="#6bf178"/></svg></span>MINIGAME</button>
+    </div>
+    <div class="menu-sub">
+      <button data-go="tutorial"><span class="ico"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3v-9z" fill="#f28d5e"/><rect x="9.5" y="13" width="5" height="7" rx="1" fill="#fff4dc"/></svg></span>Latihan</button>
+      <button data-go="how"><span class="ico"><svg viewBox="0 0 24 24"><path d="M3.5 5h6.5a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H3.5V5z" fill="#20b8ff"/><path d="M20.5 5H14a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6.5V5z" fill="#ffc933"/></svg></span>Cara Main</button>
+      <button data-go="settings"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="#64748b"/><circle cx="12" cy="12" r="3.4" fill="#ffc933"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1" stroke="#64748b" stroke-width="2.8" stroke-linecap="round"/></svg></span>Pengaturan</button>
+      <button id="qr-open"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#14243d" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1" fill="#6fd0ff"/><rect x="14" y="3" width="7" height="7" rx="1" fill="#ffc933"/><rect x="3" y="14" width="7" height="7" rx="1" fill="#8fcb6b"/><rect x="14" y="14" width="3" height="3" fill="#14243d"/><rect x="18" y="18" width="3" height="3" fill="#14243d"/><path d="M18 14h3M14 18v3"/></svg></span>HP / QR</button>
+      <button data-go="credits"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#28b865"/><rect x="10.8" y="10.5" width="2.4" height="6" rx="1.2" fill="#fff"/><circle cx="12" cy="7.6" r="1.4" fill="#fff"/></svg></span>Kredit</button>
+    </div>
+  </div>
+</section>
+
+<section id="lobby" class="screen dim">
+  <div class="lb-top"><button data-go="menu" class="ico-btn"><svg class="btn-ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Menu</button><h2>LOBBY MABAR</h2><button type="button" id="lb-diff"></button></div>
+  <div class="lb-main">
+    <div class="lb-join"><div id="lb-qr"></div><small>Scan buat join · kode</small><b id="lb-code">----</b><input id="lb-url" readonly aria-label="Link join" onclick="this.select()"><button type="button" id="lb-copy" class="ico-btn"><span class="tag-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="8.5" y="7.5" width="11" height="13" rx="2.5" fill="#14243d"/><rect x="4.5" y="3.5" width="11" height="13" rx="2.5" fill="#20b8ff"/></svg></span>Salin Link</button></div>
+    <div id="lb-cards"></div>
+  </div>
+  <div class="lb-bar"><button type="button" id="lb-kb"></button><button type="button" id="opt-mini" onclick="const o=[[null,'Perang Air'],['panas','Minigame: Oper Balon'],['sandal','Minigame: Hujan Sandal'],['ayam','Minigame: Tangkap Ayam']],i=(o.findIndex(a=>a[0]===(window.__mini||null))+1)%4;window.__mini=o[i][0];this.innerHTML=o[i][1]+' <svg class=\'btn-ico\' viewBox=\'0 0 24 24\'><path d=\'M20 12a8 8 0 1 1-2.3-5.7M20 4v4.5h-4.5\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2.6\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/></svg>'">Perang Air <svg class="btn-ico" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="primary" id="lb-go" autofocus></button></div>
+</section>
+
+<section id="setup" class="screen dim">
+  <h2>Perang hari ini</h2>
+  
+  <div class="row flow-row"><span class="flow-pill"><svg viewBox="0 0 24 24"><path d="M9 5h6l-1 2.5q5 1.8 4.5 6.8a6.5 6.5 0 0 1-13 0Q5 9.3 10 7.5z" fill="#32b9ff"/><rect x="8.5" y="6.2" width="7" height="2" rx="1" fill="#ff4d5e"/></svg>Taruh</span><svg class="flow-arr" viewBox="0 0 24 24"><path d="M5 12h13m-5-5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="flow-pill"><svg viewBox="0 0 24 24"><path d="M13.5 2L5 13h6l-1 9 9-11h-6l.5-9z" fill="#ffb703"/></svg>Kabur</span><svg class="flow-arr" viewBox="0 0 24 24"><path d="M5 12h13m-5-5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="flow-pill"><svg viewBox="0 0 24 24"><path d="M12 2.5C9.5 6.5 5.5 10.2 5.5 14a6.5 6.5 0 0 0 13 0c0-3.8-4-7.5-6.5-11.5z" fill="#20b8ff"/></svg>BYUR!</span></div>
+  <div class="row" id="opt-humans"></div>
+  <div class="row" id="opt-bots"></div>
+  <div class="row" id="opt-diff"></div>
+  <div class="row" id="opt-lives"></div>
+  <div class="row" id="opt-rnd"></div>
+  <div class="row"><button id="qr-open-setup">Hubungkan HP (QR 4P)</button></div>
+  <div class="row"><button data-go="menu">Kembali</button><button class="primary" data-go="kids" autofocus>Lanjut</button></div>
+</section>
+<section id="coopsel" class="screen dim">
+  <h2>Mode Kerja Sama (Co-op)</h2>
+  <div class="coop-hub-wrap">
+    <div class="coop-players" id="coop-players">
+      <button class="active" data-coop-h="1">1P + Bot Rekan</button>
+      <button data-coop-h="2">2P (KB / HP)</button>
+      <button data-coop-h="3">3P (HP)</button>
+      <button data-coop-h="4">4P (HP)</button>
+      <button id="qr-open-coop" style="background:linear-gradient(180deg,#20c4ff,#0b78ff);color:#fff">Hubungkan HP</button>
+    </div>
+    <div class="coop-grid">
+      <div class="coop-card">
+        <div class="coop-card-head">
+          <div class="coop-card-ico" style="background:linear-gradient(180deg,#30c96d,#1f994d)">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M4 8l8-4 8 4v9l-8 4-8-4V8z" fill="#ffc933"/><path d="M4 8l8 4 8-4M12 12v9"/></svg>
+          </div>
+          <div><h3>Angkut Sebelum Hujan</h3><p>Pindahkan semua barang ke <b>Teras Teduh</b> sebelum hujan deras turun!</p></div>
+        </div>
+        <div class="coop-lvls">
+          <button class="btn-g1" data-coop-lvl="4"><span>1. Halaman Desa</span><span class="lvl-tag">6 Barang · 95d</span></button>
+          <button class="btn-g1" data-coop-lvl="7"><span>2. Teras Pos Ronda</span><span class="lvl-tag">7 Barang · 95d</span></button>
+          <button class="btn-g1" data-coop-lvl="8"><span>3. Tepi Sawah</span><span class="lvl-tag">8 Barang · 100d</span></button>
+        </div>
+      </div>
+      <div class="coop-card">
+        <div class="coop-card-head">
+          <div class="coop-card-ico" style="background:linear-gradient(180deg,#ff8e38,#e85224)">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z" fill="#ffd426"/><path d="M9 12l2 2 4-4" stroke="#182a4d" stroke-width="2.6" stroke-linecap="round"/></svg>
+          </div>
+          <div><h3>Jaga Pos Ronda</h3><p>Lindungi <b>Pos Ronda</b> di tengah arena dari gelombang bocil tengil!</p></div>
+        </div>
+        <div class="coop-lvls">
+          <button class="btn-g2" data-coop-lvl="9"><span>1. Santai (Pagi Desa)</span><span class="lvl-tag">3 Gelombang · Bos</span></button>
+          <button class="btn-g2" data-coop-lvl="10"><span>2. Seru (Senja Ramai)</span><span class="lvl-tag">5 Gelombang · Bos</span></button>
+        </div>
+      </div>
+      <div class="coop-card">
+        <div class="coop-card-head">
+          <div class="coop-card-ico" style="background:linear-gradient(180deg,#20c4ff,#0b84e8)">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M5 7h14l-1.5 13h-11L5 7z" fill="#52e046"/><path d="M9 4h6l1 3H8l1-3z" fill="#ffd426"/></svg>
+          </div>
+          <div><h3>Pilah Sampah Kilat</h3><p>Ambil & pilah sampah ke <b>Tong Hijau</b> & <b>Tong Kuning</b> sebelum hujan!</p></div>
+        </div>
+        <div class="coop-lvls">
+          <button class="btn-g3" data-coop-lvl="13"><span>1. Halaman Bersih</span><span class="lvl-tag">6 Sampah · 75d</span></button>
+          <button class="btn-g3" data-coop-lvl="14"><span>2. Halaman Licin</span><span class="lvl-tag">10 Sampah · 65d</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="coop-diff" id="coop-diff">
+      <button data-coop-diff="1">Mudah (+20d)</button>
+      <button class="active" data-coop-diff="2">Normal</button>
+      <button data-coop-diff="3">Sulit (-15d)</button>
+    </div>
+    <p style="font-size:12.5px;opacity:.9;margin:0;text-align:center">P1: <kbd>WASD</kbd> + <kbd>Spasi</kbd> aksi, <kbd>Shift kiri</kbd> dash/lempar · P2: <kbd>Panah</kbd> + <kbd>Enter</kbd>, <kbd>Shift kanan</kbd></p>
+    <button data-go="menu">Kembali</button>
+  </div>
+</section>
+<section id="kidsel" class="screen dim"><h2 id="kidtitle"></h2><div class="row" id="kids"></div><button data-go="setup">Kembali</button></section>
+<section id="levelsel" class="screen dim"><h2>Pilih Map Arena</h2><p class="star-sub">Selesaikan Bintang 1 di tiap map untuk membuka arena berikutnya!</p><div class="row" id="levels"></div><div class="row"><button data-go="kids">Kembali</button><button id="btn-party-unlock">Mode Pesta: Buka Semua</button></div></section>
+<section id="starsel" class="screen dim">
+  <h2 id="star-title">Pilih Level Bintang</h2>
+  <p class="star-sub" id="star-sub">Setiap bintang punya rintangan & kejutan yang makin seru!</p>
+  <div class="star-grid" id="stars"></div>
+  <div class="row"><button data-go="levelsel">Ganti Map</button></div>
+</section>
+
+<section id="how" class="screen dim"><div class="panel wide">
+  <span class="panel-ribbon">PANDUAN CEPAT</span>
+  <h2 style="margin:2px 0 6px;color:#182a4d">Taruh. Kabur. BYUR!</h2>
+  <div class="how-grid">
+    <div class="how-card"><div class="how-ico" style="background:#20c4ff"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.4"><path d="M12 3c-2 3.5-6 6.8-6 11a6 6 0 0 0 12 0c0-4.2-4-7.5-6-11z" fill="#fff"/></svg></div><div><b>Taruh & Kabur</b><span>Kantong air pecah berbentuk silang (+) dalam 2,5 detik. Awas cipratan sendiri!</span></div></div>
+    <div class="how-card"><div class="how-ico" style="background:#ffd426"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#182a4d" stroke-width="2.4"><path d="M4 8l8-4 8 4v9l-8 4-8-4V8z" fill="#fff"/><path d="M12 12v9M4 8l8 4 8-4"/></svg></div><div><b>Item & Kantong Spesial</b><span>Robohkan kardus untuk Keran Deras, Panci Emak, Kantong Es, Sabun, & Jumbo.</span></div></div>
+    <div class="how-card"><div class="how-ico" style="background:#52e046"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.4"><path d="M5 7h14l-1.5 13h-11L5 7z" fill="#fff"/><path d="M9 4h6l1 3H8l1-3z"/></svg></div><div><b>Pilah Sampah & Toren</b><span>Buang organik ke Tong Hijau & plastik ke Tong Kuning untuk perisai Jas Hujan.</span></div></div>
+    <div class="how-card"><div class="how-ico" style="background:#ff5a2a"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.4"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" fill="#fff"/></svg></div><div><b>Kontrol Mudah</b><span>P1: <kbd>WASD</kbd> + <kbd>Spasi</kbd> + <kbd>Shift kiri</kbd><br>P2: <kbd>Panah</kbd> + <kbd>Enter</kbd> + <kbd>Shift kanan</kbd></span></div></div>
+  </div>
+  <button class="primary" data-go="menu" autofocus>Mengerti!</button>
+</div></section>
+
+<section id="settings" class="screen dim"><div class="panel">
+  <h2>Pengaturan</h2>
+  <label>Volume <input type="range" id="s-vol" min="0" max="1" step="0.05"></label>
+  <label>Musik <input type="checkbox" id="s-music"></label>
+  <label>Grafis <select id="s-quality"><option value="auto">Otomatis</option><option value="high">Tinggi</option><option value="low">Ringan</option></select></label>
+  <label>Getar (HP) <input type="checkbox" id="s-vibrate"></label>
+  <label>Takarir ucapan <input type="checkbox" id="s-subs"></label>
+  <label>Guncangan kamera <input type="checkbox" id="s-shake"></label>
+  <label>Kartu Sore <input type="checkbox" id="s-cards"></label>
+  <button data-go="menu" autofocus>Selesai</button>
+</div></section>
+
+<section id="credits" class="screen dim"><div class="panel wide">
+  <span class="panel-ribbon">TENTANG GAME</span>
+  <h2 style="margin:2px 0 4px;color:#182a4d">BYUR! Perang Komplek</h2>
+  <p style="margin:0;color:#4a6080;font-weight:700;font-size:13.5px">Proyek UKK DKV · Perumahan Griya Sumber Asri</p>
+  <div class="cred-grid">
+    <div class="cred-item"><small>Mesin 3D & UI</small><b>Three.js · Lilita One · Nunito</b></div>
+    <div class="cred-item"><small>Musik Dinamis (BGM)</small><b>2 Track Lyria (Ceria & Tegang)</b></div>
+    <div class="cred-item"><small>Efek Suara (SFX)</small><b>17 Rekaman Asli CC0 (Kenney, OGA, Freesound)</b></div>
+    <div class="cred-item"><small>Pengisi Suara (TTS)</small><b>Cutscene Latihan & 3-2-1 BYUR! (id-ID)</b></div>
+  </div>
+  <button class="primary" data-go="menu" autofocus>Kembali</button>
+</div></section>
+
+<section id="pause" class="screen dim"><h2>Jeda</h2><button class="primary" id="resume" autofocus>Lanjut</button><button id="restart">Ulangi ronde</button><button id="quit">Keluar</button></section>
+<section id="result" class="screen dim"><div class="panel res-panel"><h2 id="res-title"></h2><div id="res-body"></div><div class="row res-btns"><button id="res-again">Menu</button><button id="res-arena" hidden>Arena Berikutnya</button><button id="res-star" hidden>Naik Bintang</button><button type="button" id="res-lempar" onclick="window.__lempar()" hidden><svg class="btn-ico" viewBox="0 0 24 24"><path d="M12 2.5C9.5 6.5 5.5 10.2 5.5 14a6.5 6.5 0 0 0 13 0c0-3.8-4-7.5-6.5-11.5z" fill="#20b8ff"/></svg>Lempar Juara</button>
+<button class="primary" id="res-next" autofocus></button></div></div></section>
+
+
+<div id="qrmodal" hidden>
+  <div class="qr-card">
+    <h2>Kontroler HP Online (1–4P)</h2>
+    <div class="qr-wrap">
+      <div id="qr-svg"></div>
+      <div class="qr-side">
+        <div class="qr-room-box"><small>KODE RUANG</small><b id="qr-room">----</b></div>
+        <div class="qr-url" id="qr-url">https://byur-game.vercel.app/pad</div>
+        <div class="qr-status" id="qr-status">Menyiapkan ruang online PeerJS...</div>
+        <button id="qr-copy" class="chip">Salin Link</button>
+      </div>
+    </div>
+    <div class="qr-slots" id="qr-slots"></div>
+    <div class="row">
+      <button id="qr-close">Tutup</button>
+      <button id="qr-start" class="primary">Pilih Arena</button>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+/*__CODE__*/
+</script>
+</body>
+</html>

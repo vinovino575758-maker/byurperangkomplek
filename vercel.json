@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/pad", "destination": "/pad.html" },
+    { "source": "/", "destination": "/index.html" }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "byur-perang-komplek",
+  "version": "51.0.0",
+  "private": true,
+  "description": "BYUR! Perang Komplek — 3D Indonesian neighborhood water balloon party game",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node -e \"console.log('Pre-built bundle ready')\"",
+    "lint": "node -c server.js"
+  }
+}
